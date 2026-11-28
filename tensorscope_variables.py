@@ -104,7 +104,7 @@ class VariableRegistry(QObject):
         self.layer_index = self.layer_indices[0] if self.layer_indices else 0
         self.head = 0
         # A typed word rather than the final template marker, when one can be identified
-        # reliably; see `default_focus_position`.  The decision section shifts to the final
+        # reliably; see `typed_focus_position`.  The decision section shifts to the final
         # position explicitly instead of inheriting this one.
         self.position = int(self.facts.get('focus_position',
                                            max(len(capture.prompt_tokens) - 1, 0)))

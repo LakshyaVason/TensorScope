@@ -2018,7 +2018,7 @@ class LayerDepthView(Diagram):
     def describe(self) -> list[str]:
         return (['layer'] + ['key position  →',
                              'attention weight, averaged over heads (darker = more)']
-                + [f'{label}' for label in self._layer_labels]
+                + [f'layer {label}' for label in self._layer_labels]
                 + super().describe())
 
 

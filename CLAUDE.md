@@ -795,15 +795,38 @@ Target structure:
 | Phase | State | Commit |
 | --- | --- | --- |
 | 1 · copy and hierarchy | done, user reviewed, follow-ups applied | `3aed50b`, `a398a34` |
-| 2 · Level 0 and Level 1 | **in progress, half-done**; committed unpushed, resume below | — |
-| 3 · operation cards | planned | — |
+| 2 · Level 0 and Level 1 | **done**, all its tests green; not yet user-reviewed (no screenshots shown) | `637fc16` |
+| 3 · operation cards | **in progress**, scaffolding only; see the open decision below | `3ff6a84` |
 | 4 · packaging and download page | out of scope; do not touch `build/` | — |
 
-**Known failing test, by agreement:** `test_a_section_stays_a_readable_height_at_laptop_width`.
-It already failed on `8be0d5a` (scores 2779, mix 2655, total 25561, against limits of 2600
-and 24000). After Phase 1 it is scores 2623, mix 2692 and total 25704. Phase 3 must bring it
-back under the *existing* bounds. Do not loosen them without asking. Every other test
-passes: 56/57 recap, 12/12 threading, and the self-test.
+**Gate as measured on the current tree** (`QT_QPA_PLATFORM=offscreen`): `--self-test`
+passes, `test_threading.py` is 12/12, and `test_recap.py` is 69 tests with **17 failures**
+— all of them the two known items below, across three test methods. Phase 2's own tests
+(the eight DiagramTests across the three widgets, the preface tier test, the
+depth-highlight and pipeline-click tests) all pass. Re-measure rather than trusting this line: it has been stale before.
+
+**Known failing test, by agreement:** `test_a_section_stays_a_readable_height_at_laptop_width`
+— 3 of the 17. It already failed on `8be0d5a` (scores 2779, mix 2655, total 25561, against
+limits of 2600 and 24000). After Phase 1 it was scores 2623, mix 2692, total 25704. It is
+now **scores 2663, mix 2692, total 26980**, with `continuation` (3222) the largest section.
+Phase 2's preface did *not* push its own section over — `input` measures 2481, under the
+2600 bound. Phase 3 must bring the total back under the *existing* bounds. Do not loosen
+them without asking.
+
+**Open decision for the user — the remaining 14 failures.** `3ff6a84` added
+`FOLLOW_DECIDING_POSITION = True` (`tensorscope_content.py`), which makes the notebook open
+on the deciding position instead of the last typed word. Two Phase 1 contract tests assert
+the old behaviour and now fail on all 7 runs:
+`test_the_decision_shifts_to_the_final_prompt_position` and
+`test_initial_focus_is_a_meaningful_prompt_token`. The flag's own comment calls it "the one
+switch designed to be reverted", so this is a design choice, not a repair. Note that the
+Phase 3 UI meant to make `True` coherent **does not exist yet**: the FocusChip menu entry
+"Follow ' color' (last typed word)" is planned below but unimplemented. With the flag on,
+`followed == final` on open, so the `focus_is_final` / `follow_final` hand-off at
+`tensorscope_operations.py` (the `shift()` helper) never shows when the reader arrives —
+it only reappears if they move focus manually. Resolving this means either setting the flag
+to `False` (restores green except the 3 height failures) or doing all three parts together:
+flag, both tests, and the chip-menu entry. **Do not just rewrite the tests to match.**
 
 **Decisions the user has already made** (do not re-ask):
 - An attention-weight percentage (`approx_share`) may appear anywhere, provided its section
@@ -883,47 +906,48 @@ the `TensorScope.py` self-test, and this file.
    - If the preface pushes `input` over the height bound, report the measured number and
      ask before raising anything.
 
-**Phase 2 resume point (work committed unpushed on branch `recap-zoom-levels`, mid-phase):**
+**Phase 2 is complete** (`637fc16`), and every item of the plan above is implemented and
+covered by passing tests:
 
-The scaffolding is done and the torch-free self-test passes. What is **committed but not
-finished**:
-
-- `tensorscope_content.py` — `OVERVIEW_TIERS` added; the Level 0/Level 1 `NOTEBOOK_TEXT`
-  captions and two `NOTEBOOK_TEXT_FIELDS` entries added; `map_depth_caption` fixed to use
-  `{final_token_text}` (not `{focus_token_text}`), since the depth view is at the deciding
-  position.
+- `tensorscope_content.py` — `OVERVIEW_TIERS`, the Level 0/Level 1 `NOTEBOOK_TEXT` captions
+  and two `NOTEBOOK_TEXT_FIELDS` entries (`outcome_margin`, `map_depth_pick`).
+  `map_depth_caption` uses `{final_token_text}`, since the depth view is at the deciding
+  position. One loose end: `map_depth_legend` is defined but referenced nowhere — either
+  wire it into the depth view's caption or delete it.
 - `tensorscope_diagrams.py` — the three diagrams (`PipelineStrip`, `LayerDepthView`,
-  `ScoreDotPlot`) are complete: both themes, in `DIAGRAMS` and `gallery()`, `_FIGURE_WIDTHS`
-  entries, `describe()`, hover tooltips, `stageClicked`. Nothing to do here.
-- `tensorscope_operations.py` — `depth_rows(ctx)` added (generalises `layer_summary_rows`,
-  uses the deciding position); imports for the three diagrams and `TYPED_BAND` added. The
-  `build_overview(ctx, on_stage)` helper is **NOT yet written**.
-- `tensorscope_notebook.py` — imports updated (numpy, the common helpers, the content
-  symbols, `depth_rows`/`sink_callout`, the three diagrams). `_destination()` is **NOT yet
-  rebuilt** — it still shows the old prompt-as-label + excerpt card.
+  `ScoreDotPlot`): both themes, in `DIAGRAMS` and `gallery()`, `_FIGURE_WIDTHS` entries,
+  `describe()`, hover tooltips, `stageClicked`. Unchanged since `59fb436`.
+- `tensorscope_operations.py` — `depth_rows(ctx)` and `build_overview(ctx, on_stage)`.
+- `tensorscope_notebook.py` — `_destination()` rebuilt: prompt chips + `build_overview`.
+- `tensorscope_ui.py` — `QPushButton#prefaceChip` QSS with `[template]` / `[deciding]`.
+- `test_recap.py` — the tier test is split (the preface filtered via
+  `preface.isAncestorOf`), plus the DiagramTests for the three widgets and the
+  SavedCaptureTests.
 
-**To resume Phase 2:**
-1. Write `build_overview(ctx, on_stage)` in `tensorscope_operations.py` returning a column:
-   `outcome_heading` → dot plot (OBSERVED edge) or `LOGITS_UNAVAILABLE` (schema 2) →
-   `outcome_caption` → DERIVED badge + `outcome_margin` → schema-3 spellings-unrecorded note
-   → `map_heading` → `PipelineStrip` (stages `input`/`embed`/`layers`/`project`/`decide`,
-   wired to `on_stage`, projection+token discarded) → `map_pipeline_caption` →
-   `LayerDepthView` (matrix from `depth_rows`, DERIVED edge + badge) → `map_depth_caption` →
-   pick line (DERIVED) or `map_depth_no_bands` → `sink_callout(averaged=True)` on the
-   highlighted layer's row → `WEIGHTS_NOT_PROBABILITIES` if the sink note shows a percentage.
-2. Rebuild `_destination()` in `tensorscope_notebook.py`: YOU ASKED + prompt chips
-   (`prefaceChip`, QGridLayout, non-checkable, template + deciding properties) + THE MODEL
-   ANSWERED + excerpt + `build_overview(ctx, self.go_to)` + the follow sentence.
-3. Add `QPushButton#prefaceChip` QSS rules in `tensorscope_ui.py` (with `[template="true"]`
-   and `[deciding="true"]` variants). Do **not** reuse `tokenChip` (the op-1 chip-count test
-   counts it).
-4. Modify `test_recap.py`: split `test_an_operation_shows_only_the_evidence_tiers_it_declares`
-   so the preface is checked against `OVERVIEW_TIERS` (filter via
-   `preface.isAncestorOf(widget)`); add the DiagramTests and SavedCaptureTests from item 5.
-5. Gate: `--self-test`, `test_recap.py`, `test_threading.py`, all under
-   `QT_QPA_PLATFORM=offscreen`. Measure the `input` section height and the page total; if
-   over the existing bound, report the number and **ask before loosening**. Take screenshots
-   with `screens/shoot.py`, show them, and wait for the user's OK before Phase 3.
+**What Phase 2 still owes:** screenshots via `screens/shoot.py`, shown to the user for the
+OK that was always the gate before Phase 3. That OK has not been given — Phase 3 was
+started anyway. The heights to quote when asking are in **Status** above.
+
+**History note — read before trusting `git log` here.** The branch has a genuine
+divergence that was merged at `d1e59e9`: `637fc16` (Phase 2, per the plan above) and
+`672258a` + `3ff6a84` (an independent redo of the same scaffolding, then Phase 3) are
+siblings off `59fb436`. Two commits therefore carry the same message, "Recap Phase 2
+(in progress): Level 0/Level 1 scaffolding". The merge text-merged both Phase 2 efforts and
+left **two** `build_overview` definitions in `tensorscope_operations.py`, in different
+regions of the file; Python kept the last, so the surviving one is `637fc16`'s and the other
+133 lines were dead. The duplicate has been deleted and the live behaviour is unchanged.
+If Phase 3 wants the other implementation — its docstring explicitly handles "the deciding
+position, not the followed one", which fits `FOLLOW_DECIDING_POSITION = True` — recover it
+with `git show 672258a:tensorscope_operations.py`.
+
+**Both of those commits were pushed with a red gate**, which is why this file's status had
+drifted so far from reality. `3ff6a84` renamed `default_focus_position` to
+`typed_focus_position` in content and updated the *import* in `TensorScope.py` but not its
+four call sites, so `--self-test` died on a `NameError` before its first assertion; and
+`637fc16` added a `LayerDepthView.describe()` test expecting `'layer 0'` against an
+implementation that only ever emitted `'0'`. Both are fixed. **Run the gate before
+committing — all three suites, under `QT_QPA_PLATFORM=offscreen`** — and update **Status**
+above with what you actually measured.
 
 Traps to keep in mind: writing a repo file from Python in text mode on Windows turns LF→CRLF
 — use the Edit tool, not Write-from-Python. And `label()`/`measure_label()` style text

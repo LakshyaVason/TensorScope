@@ -2293,10 +2293,10 @@ def self_test() -> None:
     # mark, and a plain fallback whenever the typed text cannot be lined up.
     focus_prompt = ["<|im_start|>", "user", "Ċ", "favorite", "Ġcolor", "?", "<|im_end|>",
                     "Ċ", "<|im_start|>", "assistant", "Ċ"]
-    assert default_focus_position("favorite color?", focus_prompt) == 4
-    assert default_focus_position("?", ["<|im_start|>", "?", "<|im_end|>"]) == 1
-    assert default_focus_position("not in there", focus_prompt) == len(focus_prompt) - 1
-    assert default_focus_position("", []) == 0
+    assert typed_focus_position("favorite color?", focus_prompt) == 4
+    assert typed_focus_position("?", ["<|im_start|>", "?", "<|im_end|>"]) == 1
+    assert typed_focus_position("not in there", focus_prompt) == len(focus_prompt) - 1
+    assert typed_focus_position("", []) == 0
     # PROMPT_SPAN_UNKNOWN's branch: the bands do not resolve, so the facts say so and the
     # focus is the last position rather than a guess.
     unaligned_prompt = capture.prompt

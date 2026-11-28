@@ -46,7 +46,11 @@ the key to all four, and every mark also appears in the value's tooltip.
 > **In progress:** the recap is being redesigned in phases on the `recap-zoom-levels`
 > branch, towards four zoom levels: the outcome, a map of the whole pass, one card per
 > operation, and the raw tensors. Phase 1 (provenance marks, template tokens, the
-> attention-sink note) is done. The plan for the rest is at the end of `CLAUDE.md`.
+> attention-sink note) and Phase 2 (the outcome and the map, in the destination preface:
+> prompt chips, the top-10 logits as a score dot plot, a clickable pipeline strip and a
+> per-layer attention depth view) are done. Phase 3 (one card per operation) is under way,
+> so on this branch `test_recap.py` has known failures — see the status table in
+> `CLAUDE.md`. The plan for the rest is at the end of `CLAUDE.md`.
 
 ## Requirements
 
