@@ -326,10 +326,18 @@ def typed_focus_position(prompt: str, prompt_tokens: list[str]) -> int:
 
 # The default followed position.  True means the notebook follows the deciding (final)
 # prompt position from the start -- where the first token is actually chosen -- rather than
-# the last word the reader typed.  This is the one switch designed to be reverted: the
-# redesign chose "follow the decision" over "follow the typed word" so the reader watches
-# the position that mattered, and op 12 then reads as `focus_is_final` by default.
-FOLLOW_DECIDING_POSITION = True
+# the last word the reader typed.
+#
+# Decided False.  Following the decision from the start sounds right, but it makes op 12's
+# hand-off vacuous: `shift()` only draws the "you followed position N, but only position
+# {final} chose" callout and its `follow_final` jump when the two positions differ, so with
+# True they never appear when the reader arrives, and the teaching moment Phase 1 built
+# disappears.  The replacement affordance -- a FocusChip entry offering "Follow ' color'
+# (last typed word)" -- is planned for Phase 3 but does not exist yet, so True would also
+# leave no one-click way back to the typed word.  Revisit when that entry lands; flipping
+# this is a three-part change (flag, the two focus tests, the chip entry), never the flag
+# alone.
+FOLLOW_DECIDING_POSITION = False
 
 
 # ── What can and cannot be concluded ─────────────────────────────────────────────
@@ -1655,8 +1663,6 @@ NOTEBOOK_TEXT = {
     "map_depth_no_bands":
         "The typed positions could not be lined up with the stored spellings, so no layer "
         "is outlined.",
-    "map_depth_legend":
-        "Darker means more of this position's attention weight went to that key in that layer.",
 
     # The attention sink, wherever a shown weight row trips ATTENTION_SINK_THRESHOLD.
     # Op 7's own note already says attention weights are not next-token probabilities,

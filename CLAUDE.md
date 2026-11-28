@@ -796,39 +796,39 @@ Target structure:
 | --- | --- | --- |
 | 1 · copy and hierarchy | done, user reviewed, follow-ups applied | `3aed50b`, `a398a34` |
 | 2 · Level 0 and Level 1 | **done**, all its tests green; not yet user-reviewed (no screenshots shown) | `637fc16` |
-| 3 · operation cards | **in progress**, scaffolding only; see the open decision below | `3ff6a84` |
+| 3 · operation cards | **in progress**, scaffolding only | `3ff6a84` |
 | 4 · packaging and download page | out of scope; do not touch `build/` | — |
 
 **Gate as measured on the current tree** (`QT_QPA_PLATFORM=offscreen`): `--self-test`
-passes, `test_threading.py` is 12/12, and `test_recap.py` is 69 tests with **17 failures**
-— all of them the two known items below, across three test methods. Phase 2's own tests
-(the eight DiagramTests across the three widgets, the preface tier test, the
-depth-highlight and pipeline-click tests) all pass. Re-measure rather than trusting this line: it has been stale before.
+passes, `test_threading.py` is 12/12, and `test_recap.py` is 69 tests with **3 failures** —
+all three the single known height item below. Everything else is green, including all of
+Phase 2's own tests (the eight DiagramTests across the three widgets, the preface tier
+test, the depth-highlight and pipeline-click tests). Re-measure rather than trusting this
+line: it has been stale before.
 
 **Known failing test, by agreement:** `test_a_section_stays_a_readable_height_at_laptop_width`
-— 3 of the 17. It already failed on `8be0d5a` (scores 2779, mix 2655, total 25561, against
-limits of 2600 and 24000). After Phase 1 it was scores 2623, mix 2692, total 25704. It is
-now **scores 2663, mix 2692, total 26980**, with `continuation` (3222) the largest section.
-Phase 2's preface did *not* push its own section over — `input` measures 2481, under the
-2600 bound. Phase 3 must bring the total back under the *existing* bounds. Do not loosen
-them without asking.
-
-**Open decision for the user — the remaining 14 failures.** `3ff6a84` added
-`FOLLOW_DECIDING_POSITION = True` (`tensorscope_content.py`), which makes the notebook open
-on the deciding position instead of the last typed word. Two Phase 1 contract tests assert
-the old behaviour and now fail on all 7 runs:
-`test_the_decision_shifts_to_the_final_prompt_position` and
-`test_initial_focus_is_a_meaningful_prompt_token`. The flag's own comment calls it "the one
-switch designed to be reverted", so this is a design choice, not a repair. Note that the
-Phase 3 UI meant to make `True` coherent **does not exist yet**: the FocusChip menu entry
-"Follow ' color' (last typed word)" is planned below but unimplemented. With the flag on,
-`followed == final` on open, so the `focus_is_final` / `follow_final` hand-off at
-`tensorscope_operations.py` (the `shift()` helper) never shows when the reader arrives —
-it only reappears if they move focus manually. Resolving this means either setting the flag
-to `False` (restores green except the 3 height failures) or doing all three parts together:
-flag, both tests, and the chip-menu entry. **Do not just rewrite the tests to match.**
+— all 3 remaining failures. It already failed on `8be0d5a` (scores 2779, mix 2655, total
+25561, against limits of 2600 and 24000). After Phase 1 it was scores 2623, mix 2692, total
+25704. It is now **scores 2623, mix 2692, total 27007**, with `continuation` (3222) the
+largest section. Phase 2's preface did *not* push its own section over — `input` measures
+2437, inside the 2600 bound. Phase 3 must bring the total back under the *existing* bounds.
+Do not loosen them without asking.
 
 **Decisions the user has already made** (do not re-ask):
+- **`FOLLOW_DECIDING_POSITION = False`.** `3ff6a84` had set it `True`, so the notebook
+  opened on the deciding position rather than the last typed word, and two Phase 1 contract
+  tests (`test_the_decision_shifts_to_the_final_prompt_position` and
+  `test_initial_focus_is_a_meaningful_prompt_token`) failed on all 7 runs. Reverted to
+  `False` because `True` makes op 12's hand-off vacuous: `shift()` only draws the "you
+  followed position N, but only position {final} chose" callout and its `follow_final` jump
+  when the two positions differ, so with `True` neither is ever shown when the reader
+  arrives, and the teaching moment Phase 1 built disappears. The affordance meant to
+  replace it — a FocusChip entry offering "Follow ' color' (last typed word)" — is planned
+  for Phase 3 but unimplemented, so `True` also left no one-click way back to the typed
+  word. The measured cost of reverting is 171px on `decide` (2197 → 2368), which is the
+  callout and the jump button reappearing; `input` dropped 2481 → 2437. Revisit only when
+  the chip entry lands, and treat it as a three-part change — flag, both focus tests, chip
+  entry — never the flag alone. The reasoning is repeated at the flag itself.
 - An attention-weight percentage (`approx_share`) may appear anywhere, provided its section
   also shows `WEIGHTS_NOT_PROBABILITIES` or op 7's note. A test enforces this.
 - Level 1 lives in the `input` section's preface, below Level 0. It is not a new anchor:
@@ -912,8 +912,9 @@ covered by passing tests:
 - `tensorscope_content.py` — `OVERVIEW_TIERS`, the Level 0/Level 1 `NOTEBOOK_TEXT` captions
   and two `NOTEBOOK_TEXT_FIELDS` entries (`outcome_margin`, `map_depth_pick`).
   `map_depth_caption` uses `{final_token_text}`, since the depth view is at the deciding
-  position. One loose end: `map_depth_legend` is defined but referenced nowhere — either
-  wire it into the depth view's caption or delete it.
+  position. `map_depth_legend` was written but never referenced, and has been deleted:
+  `LayerDepthView.describe()` already emits the same legend ("attention weight, averaged
+  over heads (darker = more)"), so the copy was redundant rather than missing a caller.
 - `tensorscope_diagrams.py` — the three diagrams (`PipelineStrip`, `LayerDepthView`,
   `ScoreDotPlot`): both themes, in `DIAGRAMS` and `gallery()`, `_FIGURE_WIDTHS` entries,
   `describe()`, hover tooltips, `stageClicked`. Unchanged since `59fb436`.
@@ -936,9 +937,10 @@ siblings off `59fb436`. Two commits therefore carry the same message, "Recap Pha
 left **two** `build_overview` definitions in `tensorscope_operations.py`, in different
 regions of the file; Python kept the last, so the surviving one is `637fc16`'s and the other
 133 lines were dead. The duplicate has been deleted and the live behaviour is unchanged.
-If Phase 3 wants the other implementation — its docstring explicitly handles "the deciding
-position, not the followed one", which fits `FOLLOW_DECIDING_POSITION = True` — recover it
-with `git show 672258a:tensorscope_operations.py`.
+The discarded implementation is written around "the deciding position, not the followed
+one", which suited `FOLLOW_DECIDING_POSITION = True`; since that flag is now `False` the
+surviving one is also the better fit, so this is a recovery pointer rather than a
+suggestion — `git show 672258a:tensorscope_operations.py`.
 
 **Both of those commits were pushed with a red gate**, which is why this file's status had
 drifted so far from reality. `3ff6a84` renamed `default_focus_position` to
