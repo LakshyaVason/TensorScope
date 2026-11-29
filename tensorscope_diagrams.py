@@ -1976,11 +1976,15 @@ class LayerDepthView(Diagram):
                 value = float(self._matrix[real_r, real_c]) if real_r < rows and real_c < cols else 0.0
                 cell = QRect(int(box.x() + c * cell_w) + 1, y + 1,
                              max(2, int(cell_w) - 2), max(2, int(cell_h) - 2))
-                shade = int(40 + min(215, value * 260))
-                fill = QColor(shade, shade, shade)
-                painter.fillRect(cell, fill)
+                # More weight, more ink: a single-hue weights wash, alpha scaled to the
+                # value, so the sink (position 0) reads as the most strongly filled column.
+                # The hue resolves from the host palette, so it follows both themes.
+                painter.fillRect(cell, self.wash(self.role('weights'),
+                                                 int(30 + min(200, value * 220))))
                 if c in typed_cols:
-                    self.outline(painter, cell, self.role('k'), radius=1, width=1.4)
+                    # The typed column is the reader's own words, not a captured key -- so
+                    # the accent, not K's pink role colour.
+                    self.outline(painter, cell, self.accent(), radius=1, width=1.4)
         # Row labels down the side, the highlighted one always.
         small = cell_h >= 12
         for r in range(shown_r):
@@ -2025,11 +2029,12 @@ class LayerDepthView(Diagram):
 class ScoreDotPlot(Diagram):
     """The top scores on a raw score axis -- the logits that chose the token, as scores.
 
-    Never percentages: these are logits, and the axis is labelled 'score (logit)'.  The
-    selected token's dot is marked, so the reader sees which entry won and by how much.
+    Ranked: one row per candidate, highest score at the top, the token label in a left-hand
+    column and its dot on a shared horizontal raw-logit axis.  The emitted token's row is
+    marked.  Never percentages: these are logits, and the axis is labelled 'score (logit)'.
     """
 
-    BODY_HEIGHT = 120
+    BODY_HEIGHT = 160
 
     def __init__(self, scores, labels, selected, *, tokens=None, caption: str = '',
                  parent=None):
@@ -2048,41 +2053,42 @@ class ScoreDotPlot(Diagram):
             return
         lo, hi = float(np.min(self._scores)), float(np.max(self._scores))
         span = (hi - lo) or 1.0
+        label_w = 96
         axis_top = rect.y() + line + 6
-        axis_bottom = rect.bottom() - line - 4
-        axis_left = rect.x() + 44
+        axis_y = rect.bottom() - 2 * line - 4
+        axis_left = rect.x() + label_w + 16
         axis_right = rect.right() - 8
-        # The axis line.
-        pen = QPen(self.muted(), 1.0)
-        painter.setPen(pen)
-        painter.drawLine(axis_left, axis_top, axis_left, axis_bottom)
-        painter.drawLine(axis_left, axis_bottom, axis_right, axis_bottom)
-        self.write(painter, QRect(rect.x(), rect.y(), axis_right - rect.x(), line),
-                   'score (logit)', colour=self.role('scores'), points=8, bold=True)
-        # Ticks at the ends.
-        self.write(painter, QRect(axis_left - 24, axis_bottom + 2, 48, line),
-                   f'{lo:.1f}', colour=self.muted(), points=7,
+        # The shared horizontal raw-logit axis and its min / max tick labels.
+        painter.setPen(QPen(self.muted(), 1.0))
+        painter.drawLine(axis_left, axis_y, axis_right, axis_y)
+        self.write(painter, QRect(axis_left - 24, axis_y + 2, 64, line),
+                   f'{lo:.1f}', colour=self.muted(), points=7, align=Qt.AlignHCenter)
+        self.write(painter, QRect(axis_right - 44, axis_y + 2, 64, line),
+                   f'{hi:.1f}', colour=self.muted(), points=7, align=Qt.AlignHCenter)
+        # The axis title sits below the axis, centred, where it overlaps no dot or label.
+        self.write(painter, QRect(rect.x(), axis_y + line + 2, rect.width(), line),
+                   'score (logit)', colour=self.role('scores'), points=8, bold=True,
                    align=Qt.AlignHCenter)
-        self.write(painter, QRect(axis_right - 24, axis_bottom + 2, 48, line),
-                   f'{hi:.1f}', colour=self.muted(), points=7,
-                   align=Qt.AlignHCenter)
+        # One row per candidate, highest score at the top; the token label lives in the
+        # left column, right-aligned, so it never meets a dot or another label.
         self._dots = []
-        step = max(10, (axis_bottom - axis_top - 6) / n)
+        row_step = (axis_y - axis_top) / n
         for index, value in enumerate(self._scores):
-            y = axis_bottom - (index + 0.5) * step
+            y = int(axis_top + (index + 0.5) * row_step)
             x = axis_left + int((value - lo) / span * (axis_right - axis_left))
             is_selected = self._selected is not None and index == self._selected
+            label_text = self._labels[index] if index < len(self._labels) else ''
+            if label_text:
+                self.write(painter, QRect(rect.x(), y - line // 2, label_w - 6, line),
+                           label_text, colour=self.ink() if is_selected else self.muted(),
+                           points=7, bold=is_selected,
+                           align=Qt.AlignRight | Qt.AlignVCenter)
             radius = 5 if is_selected else 3
             painter.setPen(QPen(self.role('scores') if is_selected else self.muted(),
                                 1.6 if is_selected else 1.0))
             painter.setBrush(self.wash(self.role('scores'), 90 if is_selected else 50))
-            painter.drawEllipse(QPoint(x, int(y)), radius, radius)
-            label_text = self._labels[index] if index < len(self._labels) else ''
-            if label_text:
-                self.write(painter, QRect(x - 34, int(y) - 6, 72, 12), label_text,
-                           colour=self.ink() if is_selected else self.muted(), points=7,
-                           align=Qt.AlignHCenter | Qt.AlignVCenter)
-            self._dots.append((float(value), QRect(x - radius - 4, int(y) - 8,
+            painter.drawEllipse(QPoint(x, y), radius, radius)
+            self._dots.append((float(value), QRect(x - radius - 4, y - 8,
                                                    radius * 2 + 8, 16)))
 
     def tooltip_at(self, point) -> str:
@@ -2095,10 +2101,14 @@ class ScoreDotPlot(Diagram):
         if self._scores.size == 0:
             return ['No scores recorded.'] + super().describe()
         lo, hi = float(np.min(self._scores)), float(np.max(self._scores))
-        return ([f'{lo:.1f}', f'{hi:.1f}', 'score (logit)']
-                + [self._labels[i] for i in range(self._scores.size)
-                   if i < len(self._labels)]
-                + super().describe())
+        out = ['score (logit)', f'{lo:.1f}', f'{hi:.1f}']
+        for index, value in enumerate(self._scores):
+            label = self._labels[index] if index < len(self._labels) else ''
+            if label:
+                out.append(label)
+            if self._selected is not None and index == self._selected:
+                out.append((f'{label} ' if label else '') + 'emitted token')
+        return out + super().describe()
 
 
 # Every concrete diagram, for the gallery below and for the test that paints all of them.

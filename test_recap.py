@@ -1541,6 +1541,56 @@ class SavedCaptureTests(unittest.TestCase):
             notebook.deleteLater()
             QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
+    def test_every_recap_stylesheet_is_well_formed_and_applies(self):
+        """The recap stylesheet is one balanced comment block, and a rule from its end
+        really reaches a live widget.
+
+        The Phase 2/Phase 3 merge left the `#prefaceChip` comment mangled into
+        Python-indented `#` lines and a lone `*/`. In Qt CSS `#` opens an ID selector, not a
+        comment, so the block that follows -- the deciding prompt chip's accent border --
+        can silently fail to parse while every chip still looks plausible. This guards both
+        halves: the sheet must be balanced and `#`-free, and the deciding chip must actually
+        carry the rule the mangled block was meant to hold. It fails on the broken file and
+        passes once the comment is restored.
+        """
+        # (a) Every recap stylesheet string is balanced and free of `#`-leading lines.
+        capture = next(iter(self.captures.values()))
+        recap = ComputationRecap(capture, run_id=1, tokens=app.TOKENS)
+        sheets = [app._make_qss(app._TOKENS_DARK), app._make_qss(app._TOKENS_LIGHT),
+                  recap.styleSheet()]
+        for index, sheet in enumerate(sheets):
+            with self.subTest(sheet=index):
+                self.assertEqual(sheet.count('/*'), sheet.count('*/'),
+                                 'unbalanced /* */ in the recap stylesheet')
+                for line in sheet.splitlines():
+                    stripped = line.strip()
+                    # A Qt ID selector is `#name`; the merge damage turned a `/* */` comment
+                    # into `#` prose lines.  A `#` followed by whitespace is that signature,
+                    # never a selector, so it is the line to reject.
+                    if stripped.startswith('#'):
+                        self.assertFalse(stripped[1:].startswith(' '),
+                                         f'a `#` comment line leaked into the stylesheet: {line!r}')
+        # (b) A rule from the END of the sheet reaches a live widget: the deciding chip's
+        # `[deciding="true"]` state (the last rule added for `#prefaceChip`).
+        recap.resize(1366, 768)
+        recap.show()
+        self.application.processEvents()
+        try:
+            chips = [chip for chip in recap.view.section(SECTIONS[0].key).preface.findChildren(QPushButton)
+                     if chip.objectName() == 'prefaceChip']
+            self.assertTrue(chips, 'the preface built no prompt chips')
+            deciding = next(chip for chip in chips if chip.property('deciding'))
+            template = next(chip for chip in chips if chip.property('template'))
+            with self.subTest(part='applies'):
+                self.assertTrue(deciding.font().bold(),
+                                'the deciding chip did not resolve the [deciding="true"] rule')
+                self.assertFalse(template.font().bold(),
+                                 'the template chip unexpectedly resolved the deciding rule')
+        finally:
+            recap.hide()
+            recap.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+
 
 class ModuleLayeringTests(unittest.TestCase):
     """The import graph is a declared, one-directional DAG, not a convention.
