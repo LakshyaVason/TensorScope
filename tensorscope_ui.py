@@ -590,8 +590,8 @@ class ComputationRecap(QDialog):
         switch = QWidget()
         switch.setObjectName('modeSwitch')
         switch_row = QHBoxLayout(switch)
-        switch_row.setContentsMargins(3, 3, 3, 3)
-        switch_row.setSpacing(2)
+        switch_row.setContentsMargins(4, 4, 4, 4)
+        switch_row.setSpacing(4)
         row.addWidget(switch)
         row.addSpacing(8)
         for key, name, purpose, _ in MODES:

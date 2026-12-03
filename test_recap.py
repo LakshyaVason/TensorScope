@@ -37,7 +37,7 @@ import numpy as np
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtCore import QCoreApplication, QEvent, QPoint, QRect, QSize, Qt
 from PyQt5.QtGui import QMouseEvent, QPainter, QPixmap
-from PyQt5.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QTableWidget
+from PyQt5.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QTableWidget, QWidget
 
 import TensorScope as app
 import tensorscope_diagrams as diagrams
@@ -1063,6 +1063,51 @@ class SavedCaptureTests(unittest.TestCase):
                 self.assertLessEqual(heights[section.key], limit)
         self.assertLessEqual(sum(heights.values()), 24000, heights)
         notebook.deleteLater()
+
+    def test_the_page_never_scrolls_sideways_at_laptop_width(self):
+        """A reader on a 1366x768 laptop must never have to scroll the page sideways.
+
+        Measured in characters of this platform's font rather than pixels, for the reason
+        `test_the_shell_fits_a_laptop_screen` gives: the offscreen platform substitutes
+        Helvetica 12 (17 px per average character) for Segoe UI 10 (7 px at 96 dpi), so
+        offscreen it reports a horizontal scrollbar for a page that Windows shows without
+        one, and a pixel bound here would test the font substitution instead of the layout.
+
+        The real platform was measured directly, for all seven saved runs and both themes:
+        the widest section the page can show (`continuation`, or `prepare` on the runs with
+        no second pass) needs 1,328 px of the 1,358 px the viewport gives inside a
+        1366-wide window, and `horizontalScrollBar().isVisible()` is False in every one.
+        Offscreen the same page needs about 154 characters, so the bound sits just above
+        that measurement: content that grows wide enough to push the real layout over its
+        30-pixel margin fails here first.
+        """
+        capture = next(iter(self.captures.values()))
+        for name, tokens in (('dark', app._TOKENS_DARK), ('light', app._TOKENS_LIGHT)):
+            page = NotebookView(capture, tokens=tokens)
+            page.resize(1130, 740)              # the page, inside a 1366-wide window
+            page.show()
+            widest = 0.0
+            for key, _ in page.NAV:
+                page.go_to(key)
+                page.layout().activate()
+                QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest)
+                self.application.processEvents()
+                characters = max(1, page.fontMetrics().averageCharWidth())
+                content = page.scroll.widget()
+                widest = max(widest, content.minimumSizeHint().width() / characters)
+                with self.subTest(theme=name, section=key):
+                    # Font-independent, so it means the same thing on both platforms: a
+                    # widget holding out for a width wider than the viewport -- a diagram
+                    # given a fixed size, say -- scrolls sideways whatever the font does.
+                    for child in content.findChildren(QWidget):
+                        self.assertLessEqual(
+                            child.minimumWidth(), page.scroll.viewport().width(),
+                            f'{type(child).__name__}#{child.objectName()}')
+            with self.subTest(theme=name):
+                self.assertLessEqual(widest, 160, widest)
+            page.hide()
+            page.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
     def test_both_themes_build_both_pages(self):
         capture = next(iter(self.captures.values()))

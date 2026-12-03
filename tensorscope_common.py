@@ -420,7 +420,7 @@ def evidence_frame(child: QWidget, kind: str) -> QFrame:
     frame = QFrame()
     frame.setObjectName('evidenceEdge')
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(10, 2, 0, 2)
+    layout.setContentsMargins(8, 0, 0, 0)
     layout.setSpacing(4)
     layout.addWidget(child)
     return set_evidence(frame, kind)
@@ -474,7 +474,7 @@ class EvidenceLegend(QWidget):
         super().__init__(parent)
         self.setObjectName('evidenceLegend')
         rows = QVBoxLayout(self)
-        rows.setContentsMargins(22, 2, 22, 6)
+        rows.setContentsMargins(24, 0, 24, 8)
         rows.setSpacing(4)
         rows.addWidget(label(EVIDENCE_LEGEND_TITLE, muted=True, small=True))
         self._spoken = [EVIDENCE_LEGEND_TITLE]
@@ -513,7 +513,7 @@ class RoleLegend(QWidget):
         super().__init__(parent)
         self.setObjectName('roleLegend')
         row = QHBoxLayout(self)
-        row.setContentsMargins(22, 2, 22, 6)
+        row.setContentsMargins(24, 0, 24, 8)
         row.setSpacing(0)
         muted = (tokens or {}).get('text_muted', CHROME['muted'])
 
@@ -729,8 +729,8 @@ class ShapeDiagram(QWidget):
         box = QFrame()
         box.setObjectName('shapeDiagramBox')
         box_layout = QVBoxLayout(box)
-        box_layout.setContentsMargins(10, 6, 10, 6)
-        box_layout.setSpacing(2)
+        box_layout.setContentsMargins(12, 8, 12, 8)
+        box_layout.setSpacing(4)
         name_label = QLabel(name)
         name_label.setObjectName('shapeDiagramName')
         name_label.setStyleSheet(f'color: {color}; font-weight: 700; font-size: 14px;')
@@ -841,7 +841,7 @@ class Card(QFrame):
         super().__init__(parent)
         self.setObjectName('journeyCard')
         self.body = QVBoxLayout(self)
-        self.body.setContentsMargins(20, 18, 20, 18)
+        self.body.setContentsMargins(20, 16, 20, 16)
         self.body.setSpacing(10)
         self.add(label(title, title=True))
         if plain:
@@ -1093,7 +1093,7 @@ class StepReveal(QWidget):
         frame = QFrame()
         frame.setObjectName('revealStep')
         body = QVBoxLayout(frame)
-        body.setContentsMargins(12, 10, 12, 10)
+        body.setContentsMargins(12, 8, 12, 8)
         body.setSpacing(6)
         heading = label(f'Step {index + 1}  ·  {step["caption"]}')
         heading.setObjectName('revealStepCaption')
@@ -1157,7 +1157,7 @@ class PredictCheck(QFrame):
         self._buttons: list[QPushButton] = []
 
         body = QVBoxLayout(self)
-        body.setContentsMargins(14, 12, 14, 12)
+        body.setContentsMargins(16, 12, 16, 12)
         body.setSpacing(8)
         body.addWidget(label('OPTIONAL CHECK  ·  skip it and nothing changes', muted=True, small=True))
         body.addWidget(label(question))
@@ -1228,7 +1228,7 @@ class AnnotatedValueRow(QWidget):
         per_row = int(columns or self.COLUMNS)
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 2, 0, 2)
+        outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(4)
         # The badge heads the row, beside its caption, so the values themselves line up in
         # whole rows rather than wrapping around it.
@@ -1266,8 +1266,8 @@ class AnnotatedValueRow(QWidget):
         box = QFrame()
         box.setObjectName('valueBox')
         inner = QVBoxLayout(box)
-        inner.setContentsMargins(8, 5, 8, 5)
-        inner.setSpacing(1)
+        inner.setContentsMargins(8, 4, 8, 4)
+        inner.setSpacing(4)
         heading = label(name, muted=True, small=True)
         heading.setWordWrap(False)
         value = label(text)
@@ -1511,7 +1511,7 @@ class StageProgress(QWidget):
         self._pill_holder = QWidget()
         self._pill_row = QHBoxLayout(self._pill_holder)
         self._pill_row.setContentsMargins(0, 0, 0, 0)
-        self._pill_row.setSpacing(3)
+        self._pill_row.setSpacing(4)
         self._caption = label('', muted=True, small=True)
         self._row.addWidget(self._pill_holder)
         self._row.addWidget(self._caption)
@@ -1560,7 +1560,7 @@ class ChapterProgress(QWidget):
         self._pill_holder.setStyleSheet('background: transparent;')
         self._pill_row = QHBoxLayout(self._pill_holder)
         self._pill_row.setContentsMargins(0, 0, 0, 0)
-        self._pill_row.setSpacing(3)
+        self._pill_row.setSpacing(4)
         row.addWidget(self._pill_holder)
         self._caption = label('', small=True)
         self._caption.setWordWrap(False)
@@ -1688,7 +1688,7 @@ class PassTimeline(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(3)
+        outer.setSpacing(4)
         for index, row in enumerate(self._rows):
             line = QWidget()
             line.setObjectName('passRow')
@@ -1800,7 +1800,7 @@ class Section(QFrame):
         # Flat on the page, not a card: the left margin leaves room for the accent rule
         # that marks the reader's section, and the generous bottom margin is what
         # separates one operation from the next.
-        self._body.setContentsMargins(28, 26, 24, 30)
+        self._body.setContentsMargins(28, 24, 24, 32)
         self._body.setSpacing(12)
         # A preface sits above everything -- the notebook's destination card -- and a
         # kicker names the chapter that begins here.  Both scroll with the section, so a
