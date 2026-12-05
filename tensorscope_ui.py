@@ -40,7 +40,7 @@ from PyQt5.QtWidgets import (
 )
 
 from tensorscope_common import (
-    COLORS, TEMPLATE_CHIP_INK, Card, ChapterProgress, ContentsButton, Disclosure,
+    TEMPLATE_CHIP_INK, Card, ChapterProgress, ContentsButton, Disclosure,
     StageStack, chip_text, evidence_edge_rules, label, role_colors,
 )
 from tensorscope_views import NotebookView, RawTensorDialog, ReferenceView

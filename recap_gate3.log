@@ -1,0 +1,176 @@
+test_a_highlighted_row_is_labelled_with_its_own_index (__main__.DiagramTests.test_a_highlighted_row_is_labelled_with_its_own_index)
+Position 13 of 15 is drawn on the row that stands for 13, not clamped to 14. ... ok
+test_a_mask_click_reports_the_real_position_not_the_drawn_cell (__main__.DiagramTests.test_a_mask_click_reports_the_real_position_not_the_drawn_cell)
+The grid draws 8 of 15 query rows, and `pick` indexes captured tensors. ... ok
+test_a_masked_column_is_drawn_rather_than_dropped (__main__.DiagramTests.test_a_masked_column_is_drawn_rather_than_dropped)
+Masked entries leave the colour scale, never the picture. ... ok
+test_a_pipeline_stage_click_emits_its_key (__main__.DiagramTests.test_a_pipeline_stage_click_emits_its_key) ... ok
+test_a_strip_never_labels_its_drawn_cells_as_the_real_count (__main__.DiagramTests.test_a_strip_never_labels_its_drawn_cells_as_the_real_count)
+2,560 features drawn as a dozen cells must still say 2,560. ... ok
+test_attention_bars_name_their_keys (__main__.DiagramTests.test_attention_bars_name_their_keys) ... ok
+test_clickable_cells_report_their_operands (__main__.DiagramTests.test_clickable_cells_report_their_operands) ... ok
+test_colours_come_from_the_host_tokens (__main__.DiagramTests.test_colours_come_from_the_host_tokens)
+A hard-coded hex in a `_draw` would make both themes identical here. ... ok
+test_describe_lists_only_real_non_empty_labels (__main__.DiagramTests.test_describe_lists_only_real_non_empty_labels) ... ok
+test_every_diagram_paints_in_both_themes (__main__.DiagramTests.test_every_diagram_paints_in_both_themes) ... ok
+test_masked_scores_are_not_described_as_negative_infinity (__main__.DiagramTests.test_masked_scores_are_not_described_as_negative_infinity) ... ok
+test_no_diagram_creates_a_matplotlib_canvas (__main__.DiagramTests.test_no_diagram_creates_a_matplotlib_canvas)
+A 15x15 grid is not worth a FigureCanvas; painting it is why this module exists. ... ok
+test_rectangular_cached_attention_reads_as_one_query (__main__.DiagramTests.test_rectangular_cached_attention_reads_as_one_query) ... ok
+test_selected_row_is_answerable_by_every_diagram (__main__.DiagramTests.test_selected_row_is_answerable_by_every_diagram)
+The reader's token position is carried across pictures by one call. ... ok
+test_the_depth_view_degrades_on_empty_input (__main__.DiagramTests.test_the_depth_view_degrades_on_empty_input) ... ok
+test_the_depth_view_tooltip_returns_the_exact_head_mean (__main__.DiagramTests.test_the_depth_view_tooltip_returns_the_exact_head_mean) ... ok
+test_the_feed_forward_interior_width_is_never_invented (__main__.DiagramTests.test_the_feed_forward_interior_width_is_never_invented)
+This capture does not record it, so no number may appear in its place. ... ok
+test_the_layer_depth_view_paints_and_reports_its_highlight (__main__.DiagramTests.test_the_layer_depth_view_paints_and_reports_its_highlight) ... ok
+test_the_pipeline_strip_paints_and_names_its_stages (__main__.DiagramTests.test_the_pipeline_strip_paints_and_names_its_stages) ... ok
+test_the_score_dot_plot_degrades_on_empty_input (__main__.DiagramTests.test_the_score_dot_plot_degrades_on_empty_input) ... ok
+test_the_score_dot_plot_marks_the_selected_dot (__main__.DiagramTests.test_the_score_dot_plot_marks_the_selected_dot) ... ok
+test_the_score_dot_plot_paints_scores_not_percentages (__main__.DiagramTests.test_the_score_dot_plot_paints_scores_not_percentages) ... ok
+test_the_vocabulary_projection_names_both_rows (__main__.DiagramTests.test_the_vocabulary_projection_names_both_rows) ... ok
+test_diagrams_never_reach_a_captured_array (__main__.ModuleLayeringTests.test_diagrams_never_reach_a_captured_array)
+A diagram draws a structure. It must not be able to read the capture. ... ok
+test_every_edge_is_declared (__main__.ModuleLayeringTests.test_every_edge_is_declared) ... ok
+test_no_module_uses_a_name_it_never_defines (__main__.ModuleLayeringTests.test_no_module_uses_a_name_it_never_defines)
+Catch a name that is used but not imported, without running the code path. ... ok
+test_no_recap_module_imports_the_app_at_module_scope (__main__.ModuleLayeringTests.test_no_recap_module_imports_the_app_at_module_scope) ... ok
+test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width)
+A long page is only usable if its sections are not pages themselves. ... 
+  test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width) (section='scores')
+A long page is only usable if its sections are not pages themselves. ... FAIL
+  test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width) (section='mix')
+A long page is only usable if its sections are not pages themselves. ... FAIL
+test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width)
+A long page is only usable if its sections are not pages themselves. ... FAIL
+test_all_required_tensors_have_explanations (__main__.SavedCaptureTests.test_all_required_tensors_have_explanations) ... ok
+test_an_operation_shows_only_the_evidence_tiers_it_declares (__main__.SavedCaptureTests.test_an_operation_shows_only_the_evidence_tiers_it_declares)
+A badge is a claim about where a number came from; it may not appear loosely. ... ok
+test_attention_context_both_phases_every_head (__main__.SavedCaptureTests.test_attention_context_both_phases_every_head)
+Decoding query labels must differ from the cache-expanded key labels. ... ok
+test_both_themes_build_both_pages (__main__.SavedCaptureTests.test_both_themes_build_both_pages) ... ok
+test_clicking_a_pipeline_stage_jumps_to_that_operation (__main__.SavedCaptureTests.test_clicking_a_pipeline_stage_jumps_to_that_operation)
+The Level 1 pipeline strip is navigation: a click moves the reader's section. ... ok
+test_controls_appear_where_they_explain_something (__main__.SavedCaptureTests.test_controls_appear_where_they_explain_something)
+Head, layer and phase pickers live in the operations that need them. ... ok
+test_every_attention_percentage_sits_beside_the_not_probabilities_line (__main__.SavedCaptureTests.test_every_attention_percentage_sits_beside_the_not_probabilities_line)
+approx_share may appear outside operation 7 only with its caveat beside it. ... ok
+test_every_captured_array_stays_reachable_without_a_mode_of_its_own (__main__.SavedCaptureTests.test_every_captured_array_stays_reachable_without_a_mode_of_its_own)
+Raw access is a secondary control now, so it must still reach everything. ... ok
+test_every_colour_a_chip_can_carry_is_named_in_the_colour_key (__main__.SavedCaptureTests.test_every_colour_a_chip_can_carry_is_named_in_the_colour_key)
+Colour is never the only carrier, and the key must cover what is on the page. ... ok
+test_every_recap_stylesheet_is_well_formed_and_applies (__main__.SavedCaptureTests.test_every_recap_stylesheet_is_well_formed_and_applies)
+The recap stylesheet is one balanced comment block, and a rule from its end ... ok
+test_every_section_of_both_pages_builds_without_mutating_the_capture (__main__.SavedCaptureTests.test_every_section_of_both_pages_builds_without_mutating_the_capture)
+Walk every section of both pages, over every saved run. ... ok
+test_free_scrolling_tracks_the_section_at_the_top (__main__.SavedCaptureTests.test_free_scrolling_tracks_the_section_at_the_top)
+Scroll both pages by hand, which `go_to` never does. ... ok
+test_full_inspector_controls_reach_last_value (__main__.SavedCaptureTests.test_full_inspector_controls_reach_last_value) ... ok
+test_initial_focus_is_a_meaningful_prompt_token (__main__.SavedCaptureTests.test_initial_focus_is_a_meaningful_prompt_token)
+The page follows the last typed word, never a template marker or punctuation. ... ok
+test_legacy_runs_render_without_inventing_anything (__main__.SavedCaptureTests.test_legacy_runs_render_without_inventing_anything)
+Selected by capability, not by id, so a thinner database fails loudly. ... ok
+test_load_every_saved_tensor_matches_database (__main__.SavedCaptureTests.test_load_every_saved_tensor_matches_database)
+Use the persisted blob as the oracle for every loaded array and its dtype. ... C:\Users\Expertician\anaconda3\Lib\ast.py:100: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000183CE17ED40>
+  map(_convert, node.values)))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000183CE17FF10>
+  def _convert(node):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000183CE17ED40>
+  def _convert(node):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mix_products_add_up_to_the_shown_total (__main__.SavedCaptureTests.test_mix_products_add_up_to_the_shown_total)
+Operation 8's visible products plus the remainder are the whole sum. ... ok
+test_navigation_moves_the_scrollbar_rather_than_resetting_it (__main__.SavedCaptureTests.test_navigation_moves_the_scrollbar_rather_than_resetting_it)
+`go_to` moves the reader to a section; it is not a scroll-to-top. ... ok
+test_no_matplotlib_canvas_is_built_until_the_reader_asks (__main__.SavedCaptureTests.test_no_matplotlib_canvas_is_built_until_the_reader_asks)
+36 layers must not cost 70 canvases up front, which is why bodies are lazy. ... C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000183CE17ED40>
+  self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000183CE17FF10>
+  self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_observed_values_carry_an_edge_not_a_badge (__main__.SavedCaptureTests.test_observed_values_carry_an_edge_not_a_badge)
+Only DERIVED and UNATTESTED keep words inline; the key to all four is in the ... ok
+test_rounded_values_carry_their_exact_value (__main__.SavedCaptureTests.test_rounded_values_carry_their_exact_value)
+Rounding is for reading: the exact stored digits are always one hover away. ... ok
+test_switching_modes_retires_the_old_controls_instead_of_piling_them_up (__main__.SavedCaptureTests.test_switching_modes_retires_the_old_controls_instead_of_piling_them_up)
+A control from the page you left must not survive, visible and clickable. ... ok
+test_template_tokens_are_explained_and_faded_only_when_aligned (__main__.SavedCaptureTests.test_template_tokens_are_explained_and_faded_only_when_aligned)
+Faded chips and the count sentence need the alignment; without it, neither. ... ok
+test_the_attention_sink_note_follows_its_stated_rule (__main__.SavedCaptureTests.test_the_attention_sink_note_follows_its_stated_rule)
+The note appears exactly when the weight row on screen gives position 0 at least ... ok
+test_the_counts_on_screen_are_this_capture_s_counts (__main__.SavedCaptureTests.test_the_counts_on_screen_are_this_capture_s_counts)
+Run 4 has 14 positions and 75 tokens, so a hardcoded 15 or 81 fails here. ... ok
+test_the_decision_shifts_to_the_final_prompt_position (__main__.SavedCaptureTests.test_the_decision_shifts_to_the_final_prompt_position)
+The followed position must never look as if it chose the token. ... ok
+test_the_depth_view_outlines_the_layer_heaviest_on_the_typed_tokens (__main__.SavedCaptureTests.test_the_depth_view_outlines_the_layer_heaviest_on_the_typed_tokens)
+The Level 1 highlight is an independently computed argmax, per run. ... ok
+test_the_destination_preface_stays_within_the_overview_tiers (__main__.SavedCaptureTests.test_the_destination_preface_stays_within_the_overview_tiers)
+The preface (Level 0 and Level 1) declares its own tiers, not an operation's. ... ok
+test_the_generated_phase_attention_is_rectangular (__main__.SavedCaptureTests.test_the_generated_phase_attention_is_rectangular)
+One query against the cached prompt keys plus itself, never a square. ... ok
+test_the_notebook_keeps_the_readers_place_across_navigation (__main__.SavedCaptureTests.test_the_notebook_keeps_the_readers_place_across_navigation)
+Navigating must not cost the reader their selections, reveals or expansions. ... ok
+test_the_outcome_degrades_with_the_runs_capabilities (__main__.SavedCaptureTests.test_the_outcome_degrades_with_the_runs_capabilities)
+Level 0 shows what this run kept: the scores, or only the emitted token. ... ok
+test_the_page_never_scrolls_sideways_at_laptop_width (__main__.SavedCaptureTests.test_the_page_never_scrolls_sideways_at_laptop_width)
+A reader on a 1366x768 laptop must never have to scroll the page sideways. ... ok
+test_the_page_opens_on_its_destination (__main__.SavedCaptureTests.test_the_page_opens_on_its_destination)
+Prompt, the start of the real answer, and the token being explained, first. ... ok
+test_the_pages_link_to_each_other (__main__.SavedCaptureTests.test_the_pages_link_to_each_other) ... ok
+test_the_per_layer_view_reads_captured_attention (__main__.SavedCaptureTests.test_the_per_layer_view_reads_captured_attention)
+One row per layer, each from that layer's own captured arrays. ... ok
+test_the_reader_can_reach_the_pages_from_the_keyboard (__main__.SavedCaptureTests.test_the_reader_can_reach_the_pages_from_the_keyboard) ... ok
+test_the_shell_fits_a_laptop_screen (__main__.SavedCaptureTests.test_the_shell_fits_a_laptop_screen)
+Two bands of chrome and no sideways scrolling at 1366 x 768. ... ok
+test_the_shell_reaches_both_pages_and_every_section (__main__.SavedCaptureTests.test_the_shell_reaches_both_pages_and_every_section)
+The shell's navigation must stay in step with whatever sections a page declares. ... ok
+test_the_timeline_marks_what_each_pass_kept (__main__.SavedCaptureTests.test_the_timeline_marks_what_each_pass_kept)
+Layer tensors for two passes, a full vector for one, candidates where recorded. ... ok
+test_the_unattested_tier_appears_only_where_it_belongs (__main__.SavedCaptureTests.test_the_unattested_tier_appears_only_where_it_belongs)
+Two places only: a later generation step's scores, and the stopping score. ... ok
+test_the_variable_panel_opens_on_demand_and_keeps_the_readers_place (__main__.SavedCaptureTests.test_the_variable_panel_opens_on_demand_and_keeps_the_readers_place)
+No permanent empty panel; choosing a variable opens it, closing hides it, and a ... ok
+test_token_span_selection_matches_the_recorded_candidates (__main__.SavedCaptureTests.test_token_span_selection_matches_the_recorded_candidates)
+Clicking a token of the answer must show that step's own saved scores. ... ok
+test_virtual_tables_reach_every_saved_axis_without_mutation (__main__.SavedCaptureTests.test_virtual_tables_reach_every_saved_axis_without_mutation)
+All heads/slices and boundary cells remain accessible at exact precision. ... ok
+
+======================================================================
+FAIL: test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width) (section='scores')
+A long page is only usable if its sections are not pages themselves.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Expertician\TensorScope\TensorScope\test_recap.py", line 1063, in test_a_section_stays_a_readable_height_at_laptop_width
+    self.assertLessEqual(heights[section.key], limit)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2619 not less than or equal to 2600
+
+======================================================================
+FAIL: test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width) (section='mix')
+A long page is only usable if its sections are not pages themselves.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Expertician\TensorScope\TensorScope\test_recap.py", line 1063, in test_a_section_stays_a_readable_height_at_laptop_width
+    self.assertLessEqual(heights[section.key], limit)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2692 not less than or equal to 2600
+
+======================================================================
+FAIL: test_a_section_stays_a_readable_height_at_laptop_width (__main__.SavedCaptureTests.test_a_section_stays_a_readable_height_at_laptop_width)
+A long page is only usable if its sections are not pages themselves.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Expertician\TensorScope\TensorScope\test_recap.py", line 1064, in test_a_section_stays_a_readable_height_at_laptop_width
+    self.assertLessEqual(sum(heights.values()), 24000, heights)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 26992 not less than or equal to 24000 : {'input': 2465, 'embed': 1570, 'shape': 1028, 'norm': 1432, 'project': 1696, 'prepare': 2031, 'scores': 2619, 'mix': 2692, 'join': 1612, 'block': 2126, 'layers': 2140, 'decide': 2364, 'continuation': 3217}
+
+----------------------------------------------------------------------
+Ran 71 tests in 400.416s
+
+FAILED (failures=3)

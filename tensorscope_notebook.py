@@ -36,23 +36,17 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-import numpy as np
-
 from tensorscope_common import (
-    CHROME, AnchoredScrollPage, RoleLegend, Section, approx, badge_row, badged, chip_text,
-    described_line, display_spelling, evidence_frame, label, measure_label, observed_line,
-    replace_in, set_evidence,
+    CHROME, AnchoredScrollPage, RoleLegend, Section, chip_text,
+    display_spelling, label,
 )
 from tensorscope_content import (
-    CHAPTER_OF, CHAPTERS, CONTINUATION, EVIDENCE_CONCEPTUAL, EVIDENCE_DERIVED,
-    EVIDENCE_OBSERVED, LOGITS_UNAVAILABLE, NOTEBOOK_OPERATIONS, NOTEBOOK_TEXT, OPERATION_INDEX,
-    OVERVIEW_TIERS, TEMPLATE_BAND, TYPED_BAND, WEIGHTS_NOT_PROBABILITIES, learn_facts,
-    prompt_token_bands, readable_spelling,
+    CHAPTER_OF, CHAPTERS, CONTINUATION, NOTEBOOK_OPERATIONS, NOTEBOOK_TEXT, OPERATION_INDEX,
+    TEMPLATE_BAND, learn_facts, readable_spelling,
 )
 from tensorscope_operations import (
-    BUILDERS, NotebookContext, build_overview, depth_rows, sink_callout,
+    BUILDERS, NotebookContext, build_overview,
 )
-from tensorscope_diagrams import LayerDepthView, PipelineStrip, ScoreDotPlot
 from tensorscope_variables import VariablePanel, VariableRegistry
 
 

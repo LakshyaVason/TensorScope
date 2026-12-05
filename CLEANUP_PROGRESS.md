@@ -28,7 +28,18 @@ per batch. LF endings, line-scoped edits.
 
 ## Removals
 
-(none yet)
+### Batch 1 — commit 102f4db (`TensorScope.py`)
+- `sample_text` (was L486): no callers. `numeric_sample` kept — the self-test asserts it.
+- `HistoryDialog` (was L1452): defined, never constructed or referenced anywhere.
+- Unused imports: `html`, `QComboBox`, `QFormLayout`, `QGridLayout`, `QSplitter`,
+  `TENSOR_LABEL_BY_KEY`. (`masking_utils` import kept: it has `# noqa: F401` and is looked
+  up by string via `_registry` at L891.)
+- Evidence: grep across repo — `sample_text`/`HistoryDialog` only at their definitions;
+  the Qt widgets and `html` only in QSS string literals or not at all; `TENSOR_LABEL_BY_KEY`
+  only at its import line. External importers (`verify_capture.py`, `test_recap.py`,
+  `test_threading.py`) don't import any removed name.
+- Gate: self-test pass, test_threading 12/12, test_recap 71 tests / 3 failures (only the
+  known-red `test_a_section_stays_a_readable_height_at_laptop_width`), section heights
+  byte-identical to baseline (mix=2692, total=26992).
 
-## Needs human decision
-(none yet)
+### Batch 2 — in progress

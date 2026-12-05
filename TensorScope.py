@@ -55,7 +55,7 @@ from PyQt5.QtCore import (
 )
 from PyQt5.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt5.QtWidgets import (
-    QApplication, QDialog, QFileDialog, QFrame,
+    QApplication, QFileDialog, QFrame,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
     QPushButton, QScrollArea, QStackedWidget, QTextEdit, QVBoxLayout,
     QWidget,
@@ -1439,7 +1439,6 @@ from tensorscope_content import (
     readable_spelling,
 )
 from tensorscope_common import shape_line
-from tensorscope_views import NotebookView, RawTensorDialog, RawView, ReferenceView
 from tensorscope_ui import ComputationRecap as _ComputationRecap
 
 

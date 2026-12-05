@@ -5,6 +5,7 @@ including string refs) before removal. It does not execute any module (torch-fre
 """
 import ast
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGETS = [
@@ -72,9 +73,14 @@ def analyze(path):
                                 all_members.add(elt.s)
 
     unused_imports = []
+    raw = src  # for substring checks below
     for name, (mod, lineno) in imported.items():
+        if name == 'annotations' and mod == '__future__':
+            continue  # special directive, never a real unused import
         if name not in used_names and name not in all_members:
-            unused_imports.append((lineno, name, mod))
+            # Distinguish truly-unused from "used only inside a string literal".
+            substr = len(re.findall(r'\b' + re.escape(name) + r'\b', raw))
+            unused_imports.append((lineno, name, mod, substr))
 
     # Defined-but-unused (top level): name not used anywhere except its own definition.
     dead = []
@@ -102,8 +108,8 @@ for rel in TARGETS:
     print(f"\n=== {rel} ===")
     if ui:
         print("  UNUSED IMPORTS:")
-        for lineno, name, mod in ui:
-            print(f"    L{lineno}: {name} (from {mod})")
+        for lineno, name, mod, substr in ui:
+            print(f"    L{lineno}: {name} (from {mod})  [substring occurrences in file: {substr}]")
     if dead:
         print("  DEAD TOP-LEVEL DEFINITIONS:")
         for lineno, name, kind in dead:
