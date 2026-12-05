@@ -1,0 +1,37 @@
+test_a_highlighted_row_is_labelled_with_its_own_index (__main__.DiagramTests.test_a_highlighted_row_is_labelled_with_its_own_index)
+Position 13 of 15 is drawn on the row that stands for 13, not clamped to 14. ... ok
+test_a_mask_click_reports_the_real_position_not_the_drawn_cell (__main__.DiagramTests.test_a_mask_click_reports_the_real_position_not_the_drawn_cell)
+The grid draws 8 of 15 query rows, and `pick` indexes captured tensors. ... ok
+test_a_masked_column_is_drawn_rather_than_dropped (__main__.DiagramTests.test_a_masked_column_is_drawn_rather_than_dropped)
+Masked entries leave the colour scale, never the picture. ... ok
+test_a_pipeline_stage_click_emits_its_key (__main__.DiagramTests.test_a_pipeline_stage_click_emits_its_key) ... ok
+test_a_strip_never_labels_its_drawn_cells_as_the_real_count (__main__.DiagramTests.test_a_strip_never_labels_its_drawn_cells_as_the_real_count)
+2,560 features drawn as a dozen cells must still say 2,560. ... ok
+test_attention_bars_name_their_keys (__main__.DiagramTests.test_attention_bars_name_their_keys) ... ok
+test_clickable_cells_report_their_operands (__main__.DiagramTests.test_clickable_cells_report_their_operands) ... ok
+test_colours_come_from_the_host_tokens (__main__.DiagramTests.test_colours_come_from_the_host_tokens)
+A hard-coded hex in a `_draw` would make both themes identical here. ... ok
+test_describe_lists_only_real_non_empty_labels (__main__.DiagramTests.test_describe_lists_only_real_non_empty_labels) ... ok
+test_every_diagram_paints_in_both_themes (__main__.DiagramTests.test_every_diagram_paints_in_both_themes) ... ok
+test_masked_scores_are_not_described_as_negative_infinity (__main__.DiagramTests.test_masked_scores_are_not_described_as_negative_infinity) ... ok
+test_no_diagram_creates_a_matplotlib_canvas (__main__.DiagramTests.test_no_diagram_creates_a_matplotlib_canvas)
+A 15x15 grid is not worth a FigureCanvas; painting it is why this module exists. ... ok
+test_rectangular_cached_attention_reads_as_one_query (__main__.DiagramTests.test_rectangular_cached_attention_reads_as_one_query) ... ok
+test_selected_row_is_answerable_by_every_diagram (__main__.DiagramTests.test_selected_row_is_answerable_by_every_diagram)
+The reader's token position is carried across pictures by one call. ... ok
+test_the_depth_view_degrades_on_empty_input (__main__.DiagramTests.test_the_depth_view_degrades_on_empty_input) ... ok
+test_the_depth_view_tooltip_returns_the_exact_head_mean (__main__.DiagramTests.test_the_depth_view_tooltip_returns_the_exact_head_mean) ... ok
+test_the_feed_forward_interior_width_is_never_invented (__main__.DiagramTests.test_the_feed_forward_interior_width_is_never_invented)
+This capture does not record it, so no number may appear in its place. ... ok
+test_the_layer_depth_view_paints_and_reports_its_highlight (__main__.DiagramTests.test_the_layer_depth_view_paints_and_reports_its_highlight) ... ok
+test_the_pipeline_strip_paints_and_names_its_stages (__main__.DiagramTests.test_the_pipeline_strip_paints_and_names_its_stages) ... ok
+test_the_score_dot_plot_degrades_on_empty_input (__main__.DiagramTests.test_the_score_dot_plot_degrades_on_empty_input) ... ok
+test_the_score_dot_plot_marks_the_selected_dot (__main__.DiagramTests.test_the_score_dot_plot_marks_the_selected_dot) ... ok
+test_the_score_dot_plot_paints_scores_not_percentages (__main__.DiagramTests.test_the_score_dot_plot_paints_scores_not_percentages) ... ok
+test_the_vocabulary_projection_names_both_rows (__main__.DiagramTests.test_the_vocabulary_projection_names_both_rows) ... ok
+test_diagrams_never_reach_a_captured_array (__main__.ModuleLayeringTests.test_diagrams_never_reach_a_captured_array)
+A diagram draws a structure. It must not be able to read the capture. ... ok
+test_every_edge_is_declared (__main__.ModuleLayeringTests.test_every_edge_is_declared) ... ok
+test_no_module_uses_a_name_it_never_defines (__main__.ModuleLayeringTests.test_no_module_uses_a_name_it_never_defines)
+Catch a name that is used but not imported, without running the code path. ... ok
+test_no_recap_module_imports_the_app_at_module_scope (__main__.ModuleLayeringTests.test_no_recap_module_imports_the_app_at_module_scope) ... ok

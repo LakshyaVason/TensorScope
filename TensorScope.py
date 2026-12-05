@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import datetime as dt
 import gc
-import html
 import io
 import json
 import math
@@ -56,9 +55,9 @@ from PyQt5.QtCore import (
 )
 from PyQt5.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt5.QtWidgets import (
-    QApplication, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame, QGridLayout,
+    QApplication, QDialog, QFileDialog, QFrame,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
-    QPushButton, QScrollArea, QSplitter, QStackedWidget, QTextEdit, QVBoxLayout,
+    QPushButton, QScrollArea, QStackedWidget, QTextEdit, QVBoxLayout,
     QWidget,
 )
 
@@ -481,10 +480,6 @@ def display_matrix(array: np.ndarray, maximum: int = 96) -> np.ndarray:
     row_step = max(1, int(np.ceil(matrix.shape[0] / maximum)))
     col_step = max(1, int(np.ceil(matrix.shape[1] / maximum)))
     return matrix[::row_step, ::col_step]
-
-
-def sample_text(array: np.ndarray) -> str:
-    return np.array2string(numeric_sample(array), precision=5, suppress_small=False, max_line_width=95)
 
 
 def top_logit_indices(array: np.ndarray, count: int) -> list[int]:
@@ -1428,7 +1423,7 @@ class ModelWorker(QObject):
 # The read-only recap is separated from the protected capture and persistence code.
 # Re-export copy/helpers for the existing verification entry points.
 from tensorscope_content import (
-    TENSOR_LABELS, TENSOR_LABEL_BY_KEY, TENSOR_EXPLANATIONS,
+    TENSOR_LABELS, TENSOR_EXPLANATIONS,
     EXTRA_TENSOR_EXPLANATIONS, EXTRA_TENSOR_LABELS,
     CONCEPTUAL_VARIABLES, CONCEPTUAL_VARIABLE_ORDER, TENSOR_SYMBOLS, VARIABLE_ROLES,
     PROVENANCE_ABSENT, PROVENANCE_CAPTURED, PROVENANCE_DISPLAY, PROVENANCE_LEARNED,
@@ -1452,34 +1447,6 @@ class ComputationRecap(_ComputationRecap):
     """Apply the application's detected theme to the independent recap UI."""
     def __init__(self, capture, run_id=None, parent=None):
         super().__init__(capture, run_id, parent, tokens=TOKENS)
-
-
-class HistoryDialog(QDialog):
-    """Database browser that restores a prior recap without model inference."""
-    def __init__(self, database: RunDatabase, parent: QWidget | None = None) -> None:
-        super().__init__(parent); self.database = database
-        self.setWindowTitle("TensorScope — Saved Runs"); self.resize(760, 480)
-        layout = QVBoxLayout(self); self.runs = QListWidget(); layout.addWidget(self.runs)
-        buttons = QHBoxLayout(); refresh = QPushButton("Refresh"); open_button = QPushButton("Open Recap")
-        buttons.addWidget(refresh); buttons.addWidget(open_button); layout.addLayout(buttons)
-        refresh.clicked.connect(self.reload); open_button.clicked.connect(self.open_selected)
-        self.runs.itemDoubleClicked.connect(lambda _: self.open_selected()); self.reload()
-
-    def reload(self) -> None:
-        self.runs.clear()
-        for row in self.database.list_runs():
-            item_text = f"#{row['id']}  {row['created_at']}\nPrompt: {row['prompt'][:160]}\nResponse: {row['response'][:160]}"
-            item = QListWidgetItem(item_text); item.setData(Qt.UserRole, row["id"]); self.runs.addItem(item)
-
-    def open_selected(self) -> None:
-        item = self.runs.currentItem()
-        if not item:
-            return
-        try:
-            recap = ComputationRecap(self.database.load(item.data(Qt.UserRole)), item.data(Qt.UserRole), self)
-            recap.exec_()
-        except Exception as exc:
-            QMessageBox.critical(self, "Cannot open run", str(exc))
 
 
 class TensorScopeMainWindow(QMainWindow):
