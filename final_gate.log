@@ -71,13 +71,13 @@ The page follows the last typed word, never a template marker or punctuation. ..
 test_legacy_runs_render_without_inventing_anything (__main__.SavedCaptureTests.test_legacy_runs_render_without_inventing_anything)
 Selected by capability, not by id, so a thinner database fails loudly. ... ok
 test_load_every_saved_tensor_matches_database (__main__.SavedCaptureTests.test_load_every_saved_tensor_matches_database)
-Use the persisted blob as the oracle for every loaded array and its dtype. ... C:\Users\Expertician\anaconda3\Lib\ast.py:100: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002769AEB74C0>
+Use the persisted blob as the oracle for every loaded array and its dtype. ... C:\Users\Expertician\anaconda3\Lib\ast.py:100: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000016735CEED40>
   map(_convert, node.values)))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002769AEB7F10>
+C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000016735CEFF10>
   def _convert(node):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002769AEB74C0>
+C:\Users\Expertician\anaconda3\Lib\ast.py:84: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000016735CEED40>
   def _convert(node):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -86,10 +86,10 @@ Operation 8's visible products plus the remainder are the whole sum. ... ok
 test_navigation_moves_the_scrollbar_rather_than_resetting_it (__main__.SavedCaptureTests.test_navigation_moves_the_scrollbar_rather_than_resetting_it)
 `go_to` moves the reader to a section; it is not a scroll-to-top. ... ok
 test_no_matplotlib_canvas_is_built_until_the_reader_asks (__main__.SavedCaptureTests.test_no_matplotlib_canvas_is_built_until_the_reader_asks)
-36 layers must not cost 70 canvases up front, which is why bodies are lazy. ... C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002769AEB74C0>
+36 layers must not cost 70 canvases up front, which is why bodies are lazy. ... C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000016735CEED40>
   self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002769AEB7F10>
+C:\Users\Expertician\TensorScope\TensorScope\tensorscope_common.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000016735CEFF10>
   self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -171,6 +171,6 @@ Traceback (most recent call last):
 AssertionError: 26992 not less than or equal to 24000 : {'input': 2465, 'embed': 1570, 'shape': 1028, 'norm': 1432, 'project': 1696, 'prepare': 2031, 'scores': 2619, 'mix': 2692, 'join': 1612, 'block': 2126, 'layers': 2140, 'decide': 2364, 'continuation': 3217}
 
 ----------------------------------------------------------------------
-Ran 71 tests in 401.809s
+Ran 71 tests in 476.108s
 
 FAILED (failures=3)

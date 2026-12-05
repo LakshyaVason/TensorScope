@@ -42,4 +42,32 @@ per batch. LF endings, line-scoped edits.
   known-red `test_a_section_stays_a_readable_height_at_laptop_width`), section heights
   byte-identical to baseline (mix=2692, total=26992).
 
-### Batch 2 — in progress
+### Batch 2 — commit f20dd0e (5 files: import trimming)
+- `tensorscope_notebook.py`: removed 23 unused imports — `np`, `approx`, `badge_row`,
+  `badged`, `described_line`, `evidence_frame`, `measure_label`, `observed_line`,
+  `replace_in`, `set_evidence`, `EVIDENCE_CONCEPTUAL`, `EVIDENCE_DERIVED`,
+  `EVIDENCE_OBSERVED`, `LOGITS_UNAVAILABLE`, `OVERVIEW_TIERS`, `TYPED_BAND`,
+  `WEIGHTS_NOT_PROBABILITIES`, `prompt_token_bands`, `depth_rows`, `sink_callout`,
+  `LayerDepthView`, `PipelineStrip`, `ScoreDotPlot`. Kept `html` (used L226-229),
+  `VariablePanel`/`VariableRegistry` (used in class bodies), `build_overview` (used L230).
+  Each verified to appear exactly once (only on its import line) via whole-repo grep.
+- `TensorScope.py`: removed `QDialog` (only in QSS string) and the 4 `tensorscope_views`
+  imports (`NotebookView`, `RawTensorDialog`, `RawView`, `ReferenceView`) — unused here;
+  the views are still imported by `tensorscope_ui.py` and `test_recap.py`.
+- `tensorscope_diagrams.py`: removed `COLORS` (only on import line).
+- `tensorscope_ui.py`: removed `COLORS` (only on import line; docstring mention at L79 kept).
+- `tensorscope_variables.py`: removed `EVIDENCE_DERIVED` (only on import line).
+- Evidence: whole-repo grep incl. string/getattr/objectName/dynamic refs; no `__all__`
+  in these files. The scan's "dead definition" flags for `build_overview`, `ComputationRecap`,
+  `GenerationDecision`, `display_spelling`, `what_we_know`, `learn_facts` were all per-file
+  false positives — each is used elsewhere.
+- Gate: self-test pass, test_threading 12/12, test_recap 71 tests / 3 failures (only the
+  known-red), section heights byte-identical to baseline (mix=2692, total=26992).
+
+### Batch 3 — in progress (temp-file + empty-dir cleanup)
+- Deleted my own analysis scripts and gate logs created this session:
+  `_deadcode_scan.py`, `_refcheck.py`, `_totalrefs.py`, `recap_gate*.log` (never committed;
+  they were throwaway static scanners).
+- Removed the empty, untracked `output/` directory (git never tracked it; no code references
+  it — only venv/site-packages hits, which are unrelated).
+- Nothing in the app, tests, or data touched. Gate still pending below.
