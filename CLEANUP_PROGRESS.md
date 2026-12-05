@@ -64,10 +64,22 @@ per batch. LF endings, line-scoped edits.
 - Gate: self-test pass, test_threading 12/12, test_recap 71 tests / 3 failures (only the
   known-red), section heights byte-identical to baseline (mix=2692, total=26992).
 
-### Batch 3 — in progress (temp-file + empty-dir cleanup)
+### Batch 3 — commit 88bd8f4 (temp-file + empty-dir cleanup)
 - Deleted my own analysis scripts and gate logs created this session:
-  `_deadcode_scan.py`, `_refcheck.py`, `_totalrefs.py`, `recap_gate*.log` (never committed;
-  they were throwaway static scanners).
+  `_deadcode_scan.py`, `_refcheck.py`, `_totalrefs.py`, `recap_gate*.log`, `final_gate.log`
+  (never committed; throwaway static scanners).
 - Removed the empty, untracked `output/` directory (git never tracked it; no code references
   it — only venv/site-packages hits, which are unrelated).
-- Nothing in the app, tests, or data touched. Gate still pending below.
+- Nothing in the app, tests, or data touched.
+- Final gate: self-test pass, test_threading 12/12, test_recap 71 tests / 3 failures (only the
+  known-red `test_a_section_stays_a_readable_height_at_laptop_width`, sections 'scores' and
+  'mix' plus total), section heights byte-identical to baseline (mix=2692, total=26992).
+
+---
+
+## Needs human decision
+- 8 genuinely-unused imports in `test_recap.py` (lines 45-46, 49-54, 63-64):
+  `AnnotatedValueRow`, `PROVENANCE_ABSENT`, `PROVENANCE_CAPTURED`, `PROVENANCE_DISPLAY`,
+  `PROVENANCE_LEARNED`, `EquationRow`, `VariablePanel`, `VariableRegistry`. Each appears only
+  on its import line (verified by whole-repo grep). Left in place because the task rules
+  forbid touching tests ("Never touch tests", "Tests must not change").
