@@ -61,6 +61,11 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+# The one palette lives in `tensorscope_common` (the recap modules can't import this file,
+# so the palette can't live here).  Imported early so `_TOKENS_DARK`/`_TOKENS_LIGHT` below
+# alias to it.  `shape_line` stays in the deferred import at the bottom of the file.
+from tensorscope_common import PALETTE_DARK, PALETTE_LIGHT
+
 
 # In a packaged (frozen) bundle write to the OS app-data directory so the DB
 # survives app updates.  In source runs keep it beside the script so existing
@@ -136,33 +141,18 @@ CANDIDATE_TOP_K = 10
 # | text_secondary | #9f9fa8     | #52525c     | secondary / label text         |
 # | text_muted     | #636370     | #8e8e9a     | captions, hints, status        |
 # | accent         | #3b82f6     | #3b82f6     | interactive blue (both modes)  |
+# | accent_hover   | #2563eb     | #2563eb     | primary-button hover/pressed   |
+# | accent_active  | #1d4ed8     | #1d4ed8     | primary-button pressed         |
 # | nav_active_bg  | #202028     | #dddde4     | active nav-item highlight      |
 # | success        | #16a34a     | #15803d     | verified / ready banner        |
+# | error          | #dc2626     | #b91c1c     | failure / critical status      |
 
-_TOKENS_DARK: dict = {
-    "bg":            "#111114",
-    "sidebar_bg":    "#0d0d10",
-    "card_bg":       "#1c1c20",
-    "border":        "#2e2e33",
-    "text_primary":  "#f0f0f2",
-    "text_secondary":"#9f9fa8",
-    "text_muted":    "#636370",
-    "accent":        "#3b82f6",
-    "nav_active_bg": "#202028",
-    "success":       "#16a34a",
-}
-_TOKENS_LIGHT: dict = {
-    "bg":            "#f5f5f7",
-    "sidebar_bg":    "#eeeef2",
-    "card_bg":       "#ffffff",
-    "border":        "#d8d8de",
-    "text_primary":  "#111114",
-    "text_secondary":"#52525c",
-    "text_muted":    "#8e8e9a",
-    "accent":        "#3b82f6",
-    "nav_active_bg": "#dddde4",
-    "success":       "#15803d",
-}
+# The single source of these values is `tensorscope_common.PALETTE_DARK` /
+# `PALETTE_LIGHT`.  The recap modules (ui, diagrams) may not import `TensorScope.py`, so the
+# palette lives there; this app module aliases to it so the app stylesheet and the recap
+# share exactly one set of values and cannot drift apart again.
+_TOKENS_DARK: dict = PALETTE_DARK
+_TOKENS_LIGHT: dict = PALETTE_LIGHT
 # Module-level dict, replaced in __main__ after theme detection.
 TOKENS: dict = _TOKENS_DARK
 
@@ -239,8 +229,8 @@ QPushButton#primary {{
     background: {T['accent']}; border: 1px solid {T['accent']};
     color: #ffffff; font-weight: 600; padding: 7px 16px;
 }}
-QPushButton#primary:hover  {{ background: #2f6fe0; border-color: #2f6fe0; }}
-QPushButton#primary:pressed {{ background: #2861cc; border-color: #2861cc; }}
+QPushButton#primary:hover  {{ background: {T['accent_hover']}; border-color: {T['accent_hover']}; }}
+QPushButton#primary:pressed {{ background: {T['accent_active']}; border-color: {T['accent_active']}; }}
 
 /* icon-only button (header actions such as Refresh) */
 QPushButton#iconButton {{
@@ -1953,7 +1943,7 @@ class TensorScopeMainWindow(QMainWindow):
         self._busy = None
         self._model_loaded = False
         self.load_button.setEnabled(True)
-        self._say("Model could not be loaded.", "#dc2626")
+        self._say("Model could not be loaded.", TOKENS["error"])
         self._set_live_model_label("Load failed")
         QMessageBox.critical(self, "Model load failed", message)
 
@@ -1986,7 +1976,7 @@ class TensorScopeMainWindow(QMainWindow):
             recap.show()
             self._reload_runs()
         except Exception as exc:
-            self._say("Generation completed but the capture could not be saved.", "#dc2626")
+            self._say("Generation completed but the capture could not be saved.", TOKENS["error"])
             QMessageBox.critical(self, "Database error", str(exc))
         finally:
             self._busy = None
@@ -1995,7 +1985,7 @@ class TensorScopeMainWindow(QMainWindow):
     def run_failed(self, message: str) -> None:
         self._busy = None
         self.run_button.setEnabled(True)
-        self._say("Run failed: an exact capture was not available.", "#dc2626")
+        self._say("Run failed: an exact capture was not available.", TOKENS["error"])
         QMessageBox.critical(self, "Capture failed", message)
 
     def closeEvent(self, event) -> None:

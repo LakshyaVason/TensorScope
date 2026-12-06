@@ -28,7 +28,7 @@ from PyQt5.QtCore import QRect, QRectF, QSize, Qt, pyqtSignal, QPoint
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt5.QtWidgets import QSizePolicy, QVBoxLayout, QWidget, QToolTip
 
-from tensorscope_common import CHROME, OFFSCREEN, is_light, label, role_colors
+from tensorscope_common import CHROME, OFFSCREEN, PALETTE_DARK, PALETTE_LIGHT, is_light, label, role_colors
 
 
 # How many cells a strip or a grid axis draws before it gives up and shows an ellipsis.
@@ -175,7 +175,7 @@ class Diagram(QWidget):
                       round(border.blue() + (toward.blue() - border.blue()) * mix))
 
     def surface(self) -> QColor:
-        return self._token('card_bg', '#1c1c20')
+        return self._token('card_bg', PALETTE_DARK['card_bg'])
 
     def accent(self) -> QColor:
         return QColor(CHROME['accent'])
@@ -2227,10 +2227,8 @@ if __name__ == '__main__':   # pragma: no cover - a visual check, not a test
         QApplication, QGridLayout, QHBoxLayout, QScrollArea, QWidget as _W,
     )
 
-    _DARK = {'bg': '#111114', 'card_bg': '#1c1c20', 'border': '#2e2e33',
-             'text_primary': '#f0f0f2', 'text_secondary': '#9f9fa8', 'text_muted': '#636370'}
-    _LIGHT = {'bg': '#f5f5f7', 'card_bg': '#ffffff', 'border': '#d8d8de',
-              'text_primary': '#111114', 'text_secondary': '#52525c', 'text_muted': '#8e8e9a'}
+    _DARK = PALETTE_DARK
+    _LIGHT = PALETTE_LIGHT
 
     application = QApplication(sys.argv)
     window = _W()

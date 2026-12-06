@@ -41,7 +41,7 @@ from PyQt5.QtWidgets import (
 
 from tensorscope_common import (
     TEMPLATE_CHIP_INK, Card, ChapterProgress, ContentsButton, Disclosure,
-    StageStack, chip_text, evidence_edge_rules, label, role_colors,
+    StageStack, chip_text, evidence_edge_rules, label, palette, role_colors,
 )
 from tensorscope_views import NotebookView, RawTensorDialog, ReferenceView
 
@@ -64,13 +64,6 @@ MODES = [
 DEFAULT_MODE = 'run'
 
 MODE_INDEX = {key: (name, purpose, view) for key, name, purpose, view in MODES}
-
-DEFAULT_COLORS = {
-    'card_bg': '#1c1c20', 'border': '#3b3b44',
-    'text_secondary': '#b5b5c1', 'text_primary': '#f0f0f2',
-    'accent': '#60a5fa', 'bg': '#111114',
-    'text_muted': '#636370', 'nav_active_bg': '#202028',
-}
 
 
 def _role_chip_rules(tokens: dict | None = None) -> str:
@@ -106,9 +99,10 @@ class ComputationRecap(QDialog):
         self.resize(1366, 768)
         self.setMinimumSize(1024, 640)
 
-        colors = dict(DEFAULT_COLORS)
-        colors.update(tokens or {})
-        self._colors = colors
+        # The one palette: the caller's tokens when given (so a freshly captured run that
+        # set its own theme stays consistent), otherwise the dark chrome palette.  No second
+        # hardcoded "DEFAULT_COLORS" -- the shell and the app stylesheet share one set of values.
+        colors = self._colors = palette(tokens)
         self.setStyleSheet(f'''
             /* Cards */
             #journeyCard {{
@@ -174,7 +168,7 @@ class ComputationRecap(QDialog):
                 color: #ffffff; font-weight: 600; padding: 7px 16px;
                 border-radius: 6px;
             }}
-            QPushButton#primary:hover {{ background: #2f6fe0; }}
+            QPushButton#primary:hover {{ background: {colors['accent_hover']}; }}
 
             /* Disclosure button */
             QPushButton[checkable="true"] {{
@@ -609,7 +603,7 @@ class ComputationRecap(QDialog):
             self._mode_buttons[key] = button
         verified = QLabel('✓ Validated capture')
         verified.setStyleSheet(
-            f'color: {self._colors.get("success", "#16a34a")}; font-size: 12px; '
+            f'color: {self._colors["success"]}; font-size: 12px; '
             'font-weight: 600;')
         verified.setToolTip('This run passed every verification gate when it was captured, '
                             'and RunCapture.validate() passed when it was opened.')

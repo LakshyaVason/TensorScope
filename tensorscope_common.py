@@ -74,6 +74,55 @@ def role_colors(tokens: dict | None = None) -> dict:
     return COLORS_LIGHT if is_light(tokens) else COLORS
 
 
+# ── The one palette ────────────────────────────────────────────────────────────
+#
+# The single source of the chrome colours (background, surfaces, borders, the three text
+# roles, the one accent).  `TensorScope.py` re-exports these so the app stylesheet and the
+# recap share exactly one set of values -- there is no longer a second "DEFAULT_COLORS"
+# palette in `tensorscope_ui` drifting a few shades off.  Kept here rather than in
+# `TensorScope.py` because the recap modules (ui, diagrams) are forbidden to import it,
+# while `TensorScope.py` is allowed to import this.
+PALETTE_DARK: dict = {
+    "bg":            "#111114",
+    "sidebar_bg":    "#0d0d10",
+    "card_bg":       "#1c1c20",
+    "border":        "#2e2e33",
+    "text_primary":  "#f0f0f2",
+    "text_secondary":"#9f9fa8",
+    "text_muted":    "#636370",
+    "accent":        "#3b82f6",
+    "accent_hover":  "#2563eb",
+    "accent_active": "#1d4ed8",
+    "nav_active_bg": "#202028",
+    "success":       "#16a34a",
+    "error":         "#dc2626",
+}
+PALETTE_LIGHT: dict = {
+    "bg":            "#f5f5f7",
+    "sidebar_bg":    "#eeeef2",
+    "card_bg":       "#ffffff",
+    "border":        "#d8d8de",
+    "text_primary":  "#111114",
+    "text_secondary":"#52525c",
+    "text_muted":    "#8e8e9a",
+    "accent":        "#3b82f6",
+    "accent_hover":  "#2563eb",
+    "accent_active": "#1d4ed8",
+    "nav_active_bg": "#dddde4",
+    "success":       "#15803d",
+    "error":         "#b91c1c",
+}
+
+
+def palette(tokens: dict | None = None) -> dict:
+    """The chrome palette for `tokens`, falling back to the dark one when none is given.
+
+    The recap shell is sometimes built without a token set (a run opened from the list);
+    this keeps that fallback on the canonical palette instead of a second hardcoded one.
+    """
+    return PALETTE_LIGHT if is_light(tokens) else PALETTE_DARK
+
+
 # The reading column.  Prose wider than this runs past 110 characters a line at the body
 # size, and a diagram stretched across a 1,366-pixel window turns a 15 x 15 grid into
 # bars.  Pages centre their sections in a column of this width and let the margins grow.
@@ -115,9 +164,11 @@ EVIDENCE_COLORS = {
 # EvidenceBadge would otherwise see the same green mean "correct answer" and the same
 # blue mean "this row just appeared" -- three unrelated meanings for one palette.  One
 # neutral accent carries all the chrome instead, so no decoration reads as provenance.
+# That accent is the application's single interactive blue (PALETTE_DARK['accent']) --
+# there is no longer a separate violet `CHROME['accent']` drifting off it.
 CHROME = {
-    'accent': '#7c7cf0',
-    'accent_tint': 'rgba(124, 124, 240, 0.16)',
+    'accent': PALETTE_DARK['accent'],
+    'accent_tint': 'rgba(59, 130, 246, 0.16)',
     'ahead': '#3b3b44',
     'muted': '#8888aa',
 }
@@ -724,7 +775,7 @@ class ShapeDiagram(QWidget):
         layout.addStretch(1)
 
     def _make_box(self, name, color_key, shp):
-        color = COLORS.get(color_key, '#8888aa')
+        color = COLORS.get(color_key, CHROME['muted'])
         dims = ' × '.join(str(d) for d in shp)
         box = QFrame()
         box.setObjectName('shapeDiagramBox')
@@ -772,7 +823,7 @@ class FlowDiagram(QWidget):
                 separator.setObjectName('shapeOp')
                 separator.setAlignment(Qt.AlignCenter)
                 row.addWidget(separator)
-            colour = COLORS.get(color_key, '#8888aa')
+            colour = COLORS.get(color_key, CHROME['muted'])
             box = QLabel(text)
             box.setObjectName('flowNode')
             box.setAlignment(Qt.AlignCenter)
@@ -814,8 +865,8 @@ class MiniHeatmap(FigureCanvas):
         axes.set_ylabel('Query token index', fontsize=8)
         axes.tick_params(labelsize=7)
         if mpl_style:
-            figure.set_facecolor(mpl_style.get('figure.facecolor', '#111114'))
-            axes.set_facecolor(mpl_style.get('axes.facecolor', '#1c1c20'))
+            figure.set_facecolor(mpl_style['figure.facecolor'])
+            axes.set_facecolor(mpl_style['axes.facecolor'])
             # Without this the default near-black text is invisible on a dark figure.
             colour = mpl_style.get('text.color')
             if colour:
@@ -914,33 +965,6 @@ class Disclosure(QWidget):
             self._state[self._state_key] = bool(checked)
 
 
-# ── Phase badge ───────────────────────────────────────────────────────────────
-
-class PhaseBadge(QLabel):
-    """Vestigial: the shell no longer uses this (see CLAUDE.md). Coloured badge showing which captured phase is being viewed.
-
-    Known limitation: these two colour pairs are tuned for the dark palette only.
-    """
-
-    def __init__(self, generated: bool = False, parent=None):
-        super().__init__(parent)
-        self.setObjectName('phaseBadge')
-        self._set(generated)
-
-    def _set(self, generated: bool) -> None:
-        if generated:
-            self.setText('Phase 2  ·  First generated-token pass')
-            self.setStyleSheet('background: #1e3a2a; color: #34d399; border: 1px solid #34d399; '
-                               'border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 600;')
-        else:
-            self.setText('Phase 1  ·  Prompt prefill')
-            self.setStyleSheet('background: #1e2d40; color: #60a5fa; border: 1px solid #60a5fa; '
-                               'border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 600;')
-
-    def update_phase(self, generated: bool) -> None:
-        self._set(generated)
-
-
 # ── Token table ───────────────────────────────────────────────────────────────
 
 def token_table(capture):
@@ -958,7 +982,8 @@ def token_table(capture):
 
 
 def read_only_table(headings, rows, *, stretch: int | None = None,
-                    highlight: int | None = None, highlight_color: str = '#0e9f6e',
+                    highlight: int | None = None,
+                    highlight_color: str = EVIDENCE_COLORS[EVIDENCE_OBSERVED][0],
                     tooltips=None):
     """A small non-editable table.  Used for candidate scores and provenance.
 
