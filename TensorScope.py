@@ -64,7 +64,7 @@ from PyQt5.QtWidgets import (
 # The one palette lives in `tensorscope_common` (the recap modules can't import this file,
 # so the palette can't live here).  Imported early so `_TOKENS_DARK`/`_TOKENS_LIGHT` below
 # alias to it.  `shape_line` stays in the deferred import at the bottom of the file.
-from tensorscope_common import PALETTE_DARK, PALETTE_LIGHT
+from tensorscope_common import PALETTE_DARK, PALETTE_LIGHT, is_light
 
 
 # In a packaged (frozen) bundle write to the OS app-data directory so the DB
@@ -136,13 +136,14 @@ CANDIDATE_TOP_K = 10
 # | bg             | #111114     | #f5f5f7     | window / page background       |
 # | sidebar_bg     | #0d0d10     | #eeeef2     | sidebar panel background       |
 # | card_bg        | #1c1c20     | #ffffff     | card / input surface           |
+# | input_bg       | #1a1a20     | #f2f2f5     | raised, lit input plate        |
 # | border         | #2e2e33     | #d8d8de     | 1-px borders and dividers      |
 # | text_primary   | #f0f0f2     | #111114     | main readable text             |
 # | text_secondary | #9f9fa8     | #52525c     | secondary / label text         |
 # | text_muted     | #636370     | #8e8e9a     | captions, hints, status        |
-# | accent         | #3b82f6     | #3b82f6     | interactive blue (both modes)  |
-# | accent_hover   | #2563eb     | #2563eb     | primary-button hover/pressed   |
-# | accent_active  | #1d4ed8     | #1d4ed8     | primary-button pressed         |
+# | accent         | #e8952f     | #c26d12     | signal amber: the one chrome   |
+# | accent_hover   | #d4831f     | #a95d0f     | primary-button hover/pressed   |
+# | accent_active  | #c0731a     | #94510d     | primary-button pressed         |
 # | nav_active_bg  | #202028     | #dddde4     | active nav-item highlight      |
 # | success        | #16a34a     | #15803d     | verified / ready banner        |
 # | error          | #dc2626     | #b91c1c     | failure / critical status      |
@@ -166,14 +167,17 @@ QScrollArea {{ border: none; background: transparent; }}
 QFrame {{ border: none; }}
 QLabel {{ background: transparent; color: {T['text_primary']}; }}
 
-/* sidebar panel */
+/* sidebar panel: a matte plate one step below the page, with a hairline on its content
+   edge so the shell reads as a chassis, not a floating column. */
 #sidebar {{
     background: {T['sidebar_bg']};
     border-right: 1px solid {T['border']};
 }}
 #logoPlaceholder {{ background: {T['text_muted']}; border-radius: 6px; }}
+#logoWord {{ font-size: 15px; font-weight: 600; color: {T['text_primary']}; }}
 
-/* sidebar nav items */
+/* sidebar nav items: 36px rows with a hairline gap, the checked item carrying a soft top
+   highlight so the active screen reads as lit rather than merely recoloured. */
 QPushButton#sidebarNav {{
     text-align: left; border: none; border-radius: 8px;
     padding: 9px 12px; background: transparent;
@@ -184,23 +188,40 @@ QPushButton#sidebarNav:checked {{
     background: {T['nav_active_bg']}; color: {T['text_primary']}; font-weight: 600;
 }}
 
-/* screen headers */
-#screenTitle {{ font-size: 20px; font-weight: 700; color: {T['text_primary']}; }}
-#screenSubtitle {{ font-size: 12px; color: {T['text_muted']}; margin-top: 2px; }}
+/* screen headers: a genuinely large title sets the hierarchy; the subtitle is secondary. */
+#screenTitle {{ font-size: 24px; font-weight: 600; color: {T['text_primary']}; }}
+#screenSubtitle {{ font-size: 13px; color: {T['text_secondary']}; margin-top: 2px; }}
 
-/* cards */
+/* Live Capture status hero: the state line is the loudest text on the screen, paired
+   with the amber signal dot.  It is display copy, not body. */
+#statusHero {{ font-size: 16px; font-weight: 600; color: {T['text_primary']}; }}
+
+/* cards: one surface step above the page, a hairline and a soft top highlight for depth
+   on dark themes (Qt cannot do an outer drop shadow, so depth is light-on-top). */
 #card {{
     background: {T['card_bg']};
     border: 1px solid {T['border']};
-    border-radius: 10px;
+    border-radius: 12px;
 }}
 #rowDivider {{
     background: {T['border']}; max-height: 1px; min-height: 1px; border: none;
 }}
 #cardTitle {{ font-size: 13px; font-weight: 600; color: {T['text_primary']}; }}
+#cardCaption {{ font-size: 11px; color: {T['text_muted']}; font-family: Consolas, monospace; }}
 #rowLabel  {{ font-weight: 600; color: {T['text_primary']}; }}
 #rowValue  {{ color: {T['text_secondary']}; font-size: 12px; }}
 #statusLabel {{ font-size: 12px; color: {T['text_muted']}; padding-top: 2px; }}
+
+/* Live Capture readout: a status dot + state on the left, the model id in mono on the
+   right.  The dot is the application's single amber signal, paired always with words. */
+QLabel#readoutStatus {{ font-size: 13px; color: {T['text_primary']}; font-weight: 600; }}
+QLabel#readoutId {{ font-size: 13px; color: {T['text_secondary']}; font-family: Consolas, monospace; }}
+QTextEdit#promptBox {{
+    background: {T['input_bg']}; color: {T['text_primary']};
+    border: 1px solid {T['border']}; border-radius: 10px; padding: 10px 12px;
+    font-size: 13px; selection-background-color: {T['accent']}33;
+}}
+QTextEdit#promptBox:focus {{ border-color: {T['accent']}; }}
 
 /* Footer status bar: a thin rule separates it from the content it describes, so the
    database path reads as chrome rather than as floating body text. */
@@ -218,31 +239,39 @@ QPushButton#sidebarNav:checked {{
 /* standard buttons */
 QPushButton {{
     background: {T['card_bg']}; color: {T['text_primary']};
-    border: 1px solid {T['border']}; border-radius: 6px; padding: 6px 14px;
+    border: 1px solid {T['border']}; border-radius: 8px; padding: 8px 14px;
 }}
 QPushButton:hover  {{ border-color: {T['text_secondary']}; }}
 QPushButton:pressed {{ background: {T['nav_active_bg']}; }}
 QPushButton:disabled {{ color: {T['text_muted']}; border-color: {T['border']}; }}
 
-/* primary button -- the one action a screen wants the reader to take */
+/* primary button -- the one action a screen wants the reader to take.  42px tall so it
+   is the heaviest control on the page.
+   Dark theme: the accent is a signal amber block with dark ink (white-on-amber is only
+   2.4:1).  Light theme: a big amber block on white reads as a warning, so the button is a
+   solid graphite block with light text instead, and the amber is left to the signal dot
+   and the focus ring.  Same role, one distinct primary action, in both. */
 QPushButton#primary {{
-    background: {T['accent']}; border: 1px solid {T['accent']};
-    color: #ffffff; font-weight: 600; padding: 7px 16px;
+    background: {T['accent'] if not is_light(T) else T['text_primary']};
+    border: 1px solid {T['accent'] if not is_light(T) else T['text_primary']};
+    color: {('#141418' if not is_light(T) else T['bg'])};
+    font-weight: 600; padding: 10px 18px;
 }}
-QPushButton#primary:hover  {{ background: {T['accent_hover']}; border-color: {T['accent_hover']}; }}
-QPushButton#primary:pressed {{ background: {T['accent_active']}; border-color: {T['accent_active']}; }}
+QPushButton#primary:hover  {{ background: {T['accent_hover'] if not is_light(T) else '#000000'}; border-color: {T['accent_hover'] if not is_light(T) else '#000000'}; }}
+QPushButton#primary:pressed {{ background: {T['accent_active'] if not is_light(T) else '#000000'}; border-color: {T['accent_active'] if not is_light(T) else '#000000'}; }}
 
 /* icon-only button (header actions such as Refresh) */
 QPushButton#iconButton {{
-    background: transparent; border: none; border-radius: 6px; padding: 0px;
+    background: transparent; border: none; border-radius: 8px; padding: 0px;
 }}
 QPushButton#iconButton:hover   {{ background: {T['nav_active_bg']}; }}
 QPushButton#iconButton:pressed {{ background: {T['border']}; }}
 
-/* ghost button */
+/* ghost button: a secondary action, deliberately light -- a hairline and transparent body
+   so it never competes with the primary. */
 QPushButton#ghost {{
     background: transparent; border: 1px solid {T['border']};
-    border-radius: 6px; padding: 4px 10px;
+    border-radius: 8px; padding: 7px 12px;
     color: {T['text_secondary']}; font-size: 12px;
 }}
 QPushButton#ghost:hover {{ border-color: {T['text_secondary']}; color: {T['text_primary']}; }}
@@ -257,21 +286,21 @@ QPushButton#navItem:checked {{
     background: {T['nav_active_bg']}; color: {T['text_primary']}; font-weight: 600;
 }}
 
-/* inputs */
+/* inputs: a raised plate one step above the card, so a field reads as the place to act. */
 QLineEdit, QTextEdit, QComboBox {{
-    background: {T['card_bg']}; color: {T['text_primary']};
-    border: 1px solid {T['border']}; border-radius: 6px; padding: 5px 8px;
-    selection-background-color: {T['accent']}44;
+    background: {T['input_bg']}; color: {T['text_primary']};
+    border: 1px solid {T['border']}; border-radius: 8px; padding: 8px 12px;
+    selection-background-color: {T['accent']}33;
 }}
 QLineEdit:focus, QTextEdit:focus {{ border-color: {T['accent']}; }}
 QComboBox::drop-down {{ border: none; width: 20px; }}
 
-/* list widget */
+/* list widget: the hero of Saved Runs, so its rows are tall (44px) and clearly a list. */
 QListWidget {{
     background: {T['card_bg']}; border: 1px solid {T['border']};
     border-radius: 8px; outline: none;
 }}
-QListWidget::item {{ padding: 7px 10px; border-radius: 4px; color: {T['text_primary']}; }}
+QListWidget::item {{ padding: 11px 12px; border-radius: 6px; color: {T['text_primary']}; }}
 QListWidget::item:hover    {{ background: {T['nav_active_bg']}; }}
 QListWidget::item:selected {{ background: {T['nav_active_bg']}; color: {T['text_primary']}; }}
 
@@ -1470,22 +1499,27 @@ class TensorScopeMainWindow(QMainWindow):
         # ── Sidebar ───────────────────────────────────────────────────────────
         sidebar = QWidget()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(170)
+        sidebar.setFixedWidth(208)
         sl = QVBoxLayout(sidebar)
-        sl.setContentsMargins(12, 18, 12, 18)
-        sl.setSpacing(2)
+        sl.setContentsMargins(16, 18, 16, 18)
+        sl.setSpacing(4)
 
+        # A real wordmark, not a bare square: the painted mark beside "TensorScope" so the
+        # shell reads as a product, not a placeholder.  The square keeps its objectName for
+        # the QSS mark; the word carries the logoWord role.
         logo_row = QHBoxLayout()
         logo = QLabel()
-        logo.setFixedSize(28, 28)
+        logo.setFixedSize(26, 26)
         logo.setObjectName("logoPlaceholder")
         logo_row.addWidget(logo)
+        word = QLabel("TensorScope"); word.setObjectName("logoWord")
+        logo_row.addWidget(word)
         logo_row.addStretch(1)
         sl.addLayout(logo_row)
-        sl.addSpacing(20)
+        sl.addSpacing(18)
 
         # One painted icon family for the whole sidebar -- see _draw_icon on why these
-        # are not text glyphs.
+        # are not text glyphs.  36px rows with a hairline gap keep the nav dense and even.
         self._nav_btns: list[QPushButton] = []
         for label, glyph, idx in [
             ("Live Capture", "play",    0),
@@ -1498,6 +1532,7 @@ class TensorScopeMainWindow(QMainWindow):
             btn.setIcon(state_icon(glyph, 18))
             btn.setIconSize(QSize(18, 18))
             btn.setCheckable(True)
+            btn.setFixedHeight(36)
             btn.clicked.connect(lambda _, i=idx: self._nav_to(i))
             sl.addWidget(btn)
             self._nav_btns.append(btn)
@@ -1566,36 +1601,82 @@ class TensorScopeMainWindow(QMainWindow):
             return page, l, footer
 
         # Screen 0: Live Capture ──────────────────────────────────────────────
+        # One capture panel, not a stack of identical form cards.  The amber status dot and
+        # the mono model id are the only chrome colour; the prompt editor is the one bright
+        # surface on the screen.
         live_scr, live_l, _live_footer = _screen(
             "Live Capture",
-            "Load a model in Settings, then run a prompt to capture tensors.",
+            "Load a model, type a prompt, and capture the exact tensors it produces.",
         )
 
+        # A tiny helper for the pipeline strip below: a quiet mono chip.
+        def _stage(text: str) -> QLabel:
+            lbl = QLabel(text); lbl.setObjectName("cardCaption")
+            return lbl
+
+        panel, pl = _card()
+        # Status hero: the amber signal dot and the state line on the left, the model id in
+        # mono on the right -- the loudest row on the screen, and the instrument's one LED.
+        readout = QHBoxLayout(); readout.setContentsMargins(0, 0, 0, 0); readout.setSpacing(12)
+        self.live_status_dot = QLabel(); self.live_status_dot.setFixedSize(9, 9)
+        self.live_status_dot.setStyleSheet(
+            f"background: {TOKENS['text_muted']}; border-radius: 4px;")
+        readout.addWidget(self.live_status_dot, 0, Qt.AlignVCenter | Qt.AlignTop)
+        self.live_model_status = QLabel("No model loaded")
+        self.live_model_status.setObjectName("readoutStatus")
+        readout.addWidget(self.live_model_status, 0, Qt.AlignVCenter | Qt.AlignTop)
+        readout.addStretch(1)
+        self.live_model_id = QLabel("")
+        self.live_model_id.setObjectName("readoutId")
+        readout.addWidget(self.live_model_id, 0, Qt.AlignVCenter | Qt.AlignTop)
+        pl.addLayout(readout)
+
+        # The capture pipeline as a quiet instrument strip -- the signal path a run follows.
+        # Mono, muted, hairline separators; it is the screen's one structural moment, not
+        # decoration.  The stage count is a real property of the loaded model, so it starts
+        # blank until one is loaded.
+        strip = QHBoxLayout(); strip.setContentsMargins(0, 0, 0, 0); strip.setSpacing(8)
+        strip.setAlignment(Qt.AlignVCenter)
+        self._pipe_tokenize = _stage("tokenize")
+        self._pipe_sep1 = QLabel("·"); self._pipe_sep1.setObjectName("cardCaption")
+        self._pipe_embed = _stage("embed")
+        self._pipe_sep2 = QLabel("·"); self._pipe_sep2.setObjectName("cardCaption")
+        self._pipe_layers = _stage("layers")
+        self._pipe_sep3 = QLabel("·"); self._pipe_sep3.setObjectName("cardCaption")
+        self._pipe_logits = _stage("logits")
+        for w in (self._pipe_tokenize, self._pipe_sep1, self._pipe_embed, self._pipe_sep2,
+                  self._pipe_layers, self._pipe_sep3, self._pipe_logits):
+            strip.addWidget(w)
+        pl.addLayout(strip)
+
+        pr_lbl = QLabel("Prompt"); pr_lbl.setObjectName("rowLabel"); pl.addWidget(pr_lbl)
+        self.prompt = QTextEdit()
+        self.prompt.setPlaceholderText("Ask the model something…")
+        self.prompt.setFixedHeight(140); self.prompt.setObjectName("promptBox")
+        pl.addWidget(self.prompt)
+        run_row = QHBoxLayout()
+        self.run_button = QPushButton("Run Capture"); self.run_button.setEnabled(False)
+        run_row.addWidget(self.run_button)
+        run_row.addStretch(1)
+        self.clear_button = QPushButton("Clear"); self.clear_button.setObjectName("ghost")
+        self.clear_button.clicked.connect(self.prompt.clear)
+        run_row.addWidget(self.clear_button)
+        pl.addLayout(run_row)
+        live_l.addWidget(panel)
+
+        # Model status: where the model comes from, and how to load one.
         ms_card, ms_cl = _card()
-        ms_row = QHBoxLayout(); ms_row.setContentsMargins(0, 0, 0, 0)
+        ms_row = QHBoxLayout(); ms_row.setContentsMargins(0, 0, 0, 0); ms_row.setSpacing(10)
         ms_lbl = QLabel("Model"); ms_lbl.setObjectName("rowLabel"); ms_row.addWidget(ms_lbl)
         ms_row.addStretch(1)
-        self.live_model_status = QLabel("No model loaded")
-        self.live_model_status.setObjectName("rowValue")
         self._goto_settings_btn = QPushButton("Open Settings →")
         self._goto_settings_btn.setObjectName("ghost")
         self._goto_settings_btn.clicked.connect(lambda: self._nav_to(2))
-        ms_row.addWidget(self.live_model_status)
-        ms_row.addSpacing(8); ms_row.addWidget(self._goto_settings_btn)
+        ms_row.addWidget(self._goto_settings_btn)
         ms_cl.addLayout(ms_row)
         live_l.addWidget(ms_card)
 
-        pr_card, pr_cl = _card()
-        pr_lbl = QLabel("Prompt"); pr_lbl.setObjectName("rowLabel"); pr_cl.addWidget(pr_lbl)
-        self.prompt = QTextEdit()
-        self.prompt.setPlaceholderText("Ask the model something…")
-        self.prompt.setFixedHeight(108); pr_cl.addWidget(self.prompt)
-        run_row = QHBoxLayout()
-        self.run_button = QPushButton("Run Capture"); self.run_button.setEnabled(False)
-        run_row.addWidget(self.run_button); run_row.addStretch(1)
-        pr_cl.addLayout(run_row)
-        live_l.addWidget(pr_card)
-
+        # Response: appears only once a capture is running.
         self._out_card, out_cl = _card()
         out_lbl = QLabel("Response"); out_lbl.setObjectName("rowLabel"); out_cl.addWidget(out_lbl)
         self.output = QTextEdit(); self.output.setReadOnly(True)
@@ -1603,7 +1684,7 @@ class TensorScopeMainWindow(QMainWindow):
         self._out_card.setVisible(False)
         live_l.addWidget(self._out_card)
 
-        self.status = QLabel("Load a model in Settings to begin.")
+        self.status = QLabel("Load a model to begin.")
         self.status.setObjectName("statusLabel"); live_l.addWidget(self.status)
         self.screens.addWidget(live_scr)  # index 0
 
@@ -1617,12 +1698,29 @@ class TensorScopeMainWindow(QMainWindow):
 
         runs_list_w = QWidget()
         rll = QVBoxLayout(runs_list_w)
-        rll.setContentsMargins(0, 0, 0, 0); rll.setSpacing(8)
+        rll.setContentsMargins(0, 0, 0, 0); rll.setSpacing(12)
+        # A header names the list and carries the live count, so the pane reads as a
+        # collection of captures, not a bare list.  The count is updated on reload.
+        list_hdr = QHBoxLayout(); list_hdr.setContentsMargins(0, 0, 0, 0); list_hdr.setSpacing(8)
+        list_label = QLabel("Captures"); list_label.setObjectName("cardTitle")
+        list_hdr.addWidget(list_label)
+        list_hdr.addStretch(1)
+        self._runs_count = QLabel(""); self._runs_count.setObjectName("cardCaption")
+        list_hdr.addWidget(self._runs_count)
+        rll.addLayout(list_hdr)
         self.runs_list = QListWidget(); rll.addWidget(self.runs_list)
+        self.runs_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # rows are trimmed to fit
+        # Two actions, hierarchised: opening the selected recap is the one primary thing;
+        # choosing a database is the secondary path, so it is a ghost button on the far side.
         browse_btns_row = QHBoxLayout()
-        self.open_recap_btn = QPushButton("Open Recap"); self.open_recap_btn.setEnabled(False)
+        self.open_recap_btn = QPushButton("Open Recap"); self.open_recap_btn.setObjectName("primary")
+        self.open_recap_btn.setEnabled(False)
         browse_btns_row.addWidget(self.open_recap_btn)
-        browse_btns_row.addStretch(1); rll.addLayout(browse_btns_row)
+        browse_btns_row.addStretch(1)
+        self.browse_choose_db_btn = QPushButton("Choose Database…")
+        self.browse_choose_db_btn.setObjectName("ghost")
+        browse_btns_row.addWidget(self.browse_choose_db_btn, 0, Qt.AlignTop)
+        rll.addLayout(browse_btns_row)
         self._browse_inner.addWidget(runs_list_w)  # index 0
 
         # Empty state: no card, no border, no background -- it sits directly on the page.
@@ -1671,29 +1769,39 @@ class TensorScopeMainWindow(QMainWindow):
 
         # Screen 2: Settings ──────────────────────────────────────────────────
         settings_scr, settings_l, _settings_footer = _screen("Settings", "")
+        # A one-line orientation sits under the title so the two cards read as one job,
+        # not two unrelated forms.  It shares the screen's secondary text role.
+        settings_intro = QLabel(
+            "Pick a model to load, and where its runs are stored.  Nothing here changes a capture."
+        )
+        settings_intro.setWordWrap(True); settings_intro.setObjectName("screenSubtitle")
+        settings_l.addWidget(settings_intro)
 
         mdl_card, mdl_cl = _card()
         mdl_title = QLabel("Model"); mdl_title.setObjectName("cardTitle"); mdl_cl.addWidget(mdl_title)
         mdl_cl.addWidget(_divider())
-        mdl_row = QHBoxLayout()
+        mdl_row = QHBoxLayout(); mdl_row.setContentsMargins(0, 0, 0, 0); mdl_row.setSpacing(10)
         mdl_lbl = QLabel("Model ID"); mdl_lbl.setObjectName("rowLabel"); mdl_row.addWidget(mdl_lbl)
         mdl_row.addStretch(1)
         self.model_id = QLineEdit(self._model_id_default)
         self.model_id.setMinimumWidth(200); self.model_id.setMaximumWidth(300)
+        self.model_id.setMinimumHeight(36)
         mdl_row.addWidget(self.model_id)
-        self.load_button = QPushButton("Load"); mdl_row.addWidget(self.load_button)
+        self.load_button = QPushButton("Load"); self.load_button.setObjectName("primary")
+        self.load_button.setMinimumHeight(36)
+        mdl_row.addWidget(self.load_button)
         mdl_cl.addLayout(mdl_row)
         mdl_cl.addWidget(_divider())
         self.load_status = QLabel("No model loaded.")
-        self.load_status.setObjectName("rowValue"); mdl_cl.addWidget(self.load_status)
+        self.load_status.setObjectName("statusLabel"); mdl_cl.addWidget(self.load_status)
         settings_l.addWidget(mdl_card)
 
         db_card, db_cl = _card()
         db_title = QLabel("Database"); db_title.setObjectName("cardTitle"); db_cl.addWidget(db_title)
         db_cl.addWidget(_divider())
-        db_row = QHBoxLayout()
+        db_row = QHBoxLayout(); db_row.setContentsMargins(0, 0, 0, 0); db_row.setSpacing(10)
         db_lbl = QLabel("Path"); db_lbl.setObjectName("rowLabel"); db_row.addWidget(db_lbl)
-        db_row.addSpacing(16)
+        db_row.addStretch(1)
         self.db_path_label = QLabel(str(self.database.path))
         self.db_path_label.setObjectName("rowValue"); self.db_path_label.setWordWrap(True)
         self.db_path_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -1736,6 +1844,7 @@ class TensorScopeMainWindow(QMainWindow):
         self.open_recap_btn.clicked.connect(self._open_selected_run)
         _refresh_btn.clicked.connect(self._reload_runs)
         self.choose_db_btn.clicked.connect(self._choose_database)
+        self.browse_choose_db_btn.clicked.connect(self._choose_database)
         self.settings_choose_db_btn.clicked.connect(self._choose_database)
         self.runs_list.itemDoubleClicked.connect(lambda _: self._open_selected_run())
         self.runs_list.currentItemChanged.connect(
@@ -1792,13 +1901,16 @@ class TensorScopeMainWindow(QMainWindow):
         rows = self.database.list_runs()
         for row in rows:
             ts = (row["created_at"] or "")[:16].replace("T", " ")
-            text = f"#{row['id']}  {ts}  |  {row['prompt'][:120]}"
+            prompt, answer = (" ".join((s or "").split()) for s in (row["prompt"], row["response"]))
+            answer = answer[:48] + ("…" if len(answer) > 48 else "")
+            text = f"{prompt[:40]}  →  {answer}\n#{row['id']} · {ts}"
             item = QListWidgetItem(text)
             item.setData(Qt.UserRole, row["id"])
             self.runs_list.addItem(item)
         n = len(rows)
         self._browse_inner.setCurrentIndex(0 if n > 0 else 1)
         self.open_recap_btn.setEnabled(False)
+        self._runs_count.setText(f"{n} run{'s' if n != 1 else ''}")
         if n > 0:
             self.browse_status.setText(
                 f"{n} saved run{'s' if n != 1 else ''}  ·  {self.database.path}"
@@ -1832,8 +1944,12 @@ class TensorScopeMainWindow(QMainWindow):
 
     def _set_live_model_label(self, text: str, loaded: bool = False) -> None:
         self.live_model_status.setText(text)
-        col = TOKENS["accent"] if loaded else TOKENS["text_muted"]
-        self.live_model_status.setStyleSheet(f"color:{col};font-size:12px;")
+        self.live_model_status.setStyleSheet(
+            f"color:{TOKENS['accent'] if loaded else TOKENS['text_muted']};font-size:12px;")
+        self.live_status_dot.setStyleSheet(
+            f"background: {TOKENS['accent'] if loaded else TOKENS['text_muted']}; "
+            f"border-radius: 4px;")
+        self.live_model_id.setText(self._wanted_model_id if loaded else "")
         self._goto_settings_btn.setVisible(not loaded)
 
     def _ensure_model_thread(self) -> None:

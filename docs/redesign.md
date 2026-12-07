@@ -4,6 +4,28 @@
 > Moved verbatim out of CLAUDE.md so it is read on demand rather than loaded into
 > every session. CLAUDE.md is the index; where this file and CLAUDE.md disagree, ask.
 
+## Walkthrough rebuild (replaces Phase 3; decided 2026-12-06)
+
+The brainstorm in `concepts_brief.md` decided to rebuild the recap's presentation in PyQt5 as
+a Wolfram-style walkthrough with 9 steps. **Phase 3 below is superseded. Do not continue it.**
+The capture, the gates, the evidence tiers and the "no reconstruction" rule are unchanged,
+and so are the hard limits below.
+
+**How to work: go step by step.** One stage per session. Stop at the smallest checkpoint
+that shows visible progress, because the user's usage is limited. Each stage ends with
+`--self-test`, `test_threading.py`, real Windows screenshots (looked at before reporting) and
+the user's review. Commit only when asked.
+
+| Stage | What | Status |
+|-------|------|--------|
+| W0 | Saved Runs rows show `prompt → answer` and `#id · date` (label only, `_reload_runs`). | **done**, screenshots in `screens/walkthrough0/`. Not committed. `test_recap.py` not re-run |
+| W1 | Commit the uncommitted restyle and W0 separately. Run the full `test_recap.py` (3 known height failures expected, no others). | next |
+| W2 | Saved Runs picker: add the model name with `json_extract(metadata_json,'$.model')` in `list_runs`. **Ask the user first**, because it touches `RunDatabase`. | todo |
+| W3 | `tensorscope_steps.py`, no Qt or torch: `build_steps(capture, facts) -> list[Step]`, where a Step holds its title, a gloss, the notation, slices with tiers and the full-tensor key. It reuses `mix_example`, `layer_summary_rows` and `VariableRegistry` resolution, and computes nothing new. Add it to `ModuleLayeringTests.ALLOWED`. | todo |
+| W4 | One new step view, step 5 "Who looks at whom", on run 7. **Stop for review** and run the first-timer test (see the brief). | todo |
+| W5 | The other 8 step views, plus a `WalkthroughPage` with a progress strip, Next/Back and Show full tensor (`RawTensorDialog`). Wire it to the Saved Runs button. | todo |
+| W6 | Retire the scroll recap and the Phase 3 scaffolding (`3ff6a84`). Port the rule tests to step data. **Ask** before deleting the page-behaviour tests and the red height test. | todo |
+
 ### Goal and hard limits
 
 Make the Computation Recap followable by an engineering student who knows vectors and
@@ -64,6 +86,13 @@ Target structure:
 | 2 · Level 0 and Level 1 | **done**, all its tests green; not yet user-reviewed (no screenshots shown) | `637fc16` |
 | 3 · operation cards | **in progress**, scaffolding only | `3ff6a84` |
 | 4 · packaging and download page | out of scope; do not touch `build/` | — |
+
+> **Not this redesign:** a separate `/unslop` styling pass lives alongside it on the same
+> branch — one graphite/amber chrome palette in `tensorscope_common.py` plus the restyled
+> main-window screens in `TensorScope.py` (committed `ece9b0b`, with later screen edits
+> uncommitted). It touches only chrome, not the recap's structure, and stops after each
+> phase for screenshot review in `screens/unslop/`. This file tracks the zoom-levels
+> redesign only.
 
 **Gate as measured on the current tree** (`QT_QPA_PLATFORM=offscreen`): `--self-test`
 passes, `test_threading.py` is 12/12, and `test_recap.py` is 69 tests with **3 failures** —

@@ -149,8 +149,12 @@ review of screenshots.
 - Phase 2 (Level 0 outcome and Level 1 map, in the `input` preface): done; defects fixed in
   `1a8b2c9`. **Awaiting the user's review of real Windows screenshots** in
   `screens/phase2/`.
-- Phase 3 (operation cards): scaffolding only. Do not continue until the user approves
-  Phase 2.
+- Phase 3 (operation cards): **superseded** on 2026-12-06 by the walkthrough rebuild. Do not
+  continue it.
+- **Walkthrough rebuild: W0 done, W1 next.** Read `concepts_brief.md`, then the
+  "Walkthrough rebuild" table at the top of `docs/redesign.md`. Go **step by step**: one
+  stage per session, stopping at the smallest checkpoint that shows visible progress
+  (usage is limited). Then screenshots and the user's review.
 - Phase 4 (packaging the .exe and a download page): out of scope; do not touch `build/`.
 - Known red test, by agreement: `test_a_section_stays_a_readable_height_at_laptop_width`
   (3 failures). Phase 3 must bring it back under its existing bounds; never loosen them.

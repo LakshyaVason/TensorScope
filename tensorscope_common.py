@@ -82,33 +82,41 @@ def role_colors(tokens: dict | None = None) -> dict:
 # palette in `tensorscope_ui` drifting a few shades off.  Kept here rather than in
 # `TensorScope.py` because the recap modules (ui, diagrams) are forbidden to import it,
 # while `TensorScope.py` is allowed to import this.
+#
+# The chrome is a matte graphite ramp -- deliberately neutral so the window reads as a
+# bench instrument, not a SaaS dashboard.  The single saturated chrome hue is `accent`, a
+# signal amber used only for the live/recording status dot, the focus ring and the one
+# primary action per screen.  It is kept out of the data hues (the q/k/v role colours and
+# the four evidence tiers), which are semantic labels and never decoration.
 PALETTE_DARK: dict = {
-    "bg":            "#111114",
-    "sidebar_bg":    "#0d0d10",
-    "card_bg":       "#1c1c20",
-    "border":        "#2e2e33",
-    "text_primary":  "#f0f0f2",
-    "text_secondary":"#9f9fa8",
-    "text_muted":    "#636370",
-    "accent":        "#3b82f6",
-    "accent_hover":  "#2563eb",
-    "accent_active": "#1d4ed8",
-    "nav_active_bg": "#202028",
+    "bg":            "#0b0b0e",
+    "sidebar_bg":    "#070709",
+    "card_bg":       "#131317",
+    "input_bg":      "#1a1a20",
+    "border":        "#26262b",
+    "text_primary":  "#ececf0",
+    "text_secondary":"#a7a7b1",
+    "text_muted":    "#6a6a74",
+    "accent":        "#e8952f",
+    "accent_hover":  "#d4831f",
+    "accent_active": "#c0731a",
+    "nav_active_bg": "#1a1a20",
     "success":       "#16a34a",
     "error":         "#dc2626",
 }
 PALETTE_LIGHT: dict = {
-    "bg":            "#f5f5f7",
-    "sidebar_bg":    "#eeeef2",
+    "bg":            "#ededee",
+    "sidebar_bg":    "#e5e5e8",
     "card_bg":       "#ffffff",
-    "border":        "#d8d8de",
-    "text_primary":  "#111114",
+    "input_bg":      "#f2f2f5",
+    "border":        "#d4d4d9",
+    "text_primary":  "#141418",
     "text_secondary":"#52525c",
-    "text_muted":    "#8e8e9a",
-    "accent":        "#3b82f6",
-    "accent_hover":  "#2563eb",
-    "accent_active": "#1d4ed8",
-    "nav_active_bg": "#dddde4",
+    "text_muted":    "#8a8a94",
+    "accent":        "#c26d12",
+    "accent_hover":  "#a95d0f",
+    "accent_active": "#94510d",
+    "nav_active_bg": "#dcdce2",
     "success":       "#15803d",
     "error":         "#b91c1c",
 }
@@ -128,6 +136,11 @@ def palette(tokens: dict | None = None) -> dict:
 # bars.  Pages centre their sections in a column of this width and let the margins grow.
 COLUMN_WIDTH = 940
 PROSE_WIDTH = 760
+
+# The one chrome accent is a signal amber.  Kept deliberately separate from EVIDENCE_COLORS
+# (where green/amber/blue/grey answer "where did this number come from") and from the role
+# hues (q/k/v/... data series): the amber never means provenance or a tensor, only "live",
+# "selected" or "the action to take".  A status hue is always labelled in words as well.
 
 # The design token the faded chat-template chips are inked in.  `text_muted` read as
 # faded but measured 3.2:1 (dark) and 3.0:1 (light) on the page; this one clears 4.5:1 on
@@ -164,11 +177,12 @@ EVIDENCE_COLORS = {
 # EvidenceBadge would otherwise see the same green mean "correct answer" and the same
 # blue mean "this row just appeared" -- three unrelated meanings for one palette.  One
 # neutral accent carries all the chrome instead, so no decoration reads as provenance.
-# That accent is the application's single interactive blue (PALETTE_DARK['accent']) --
-# there is no longer a separate violet `CHROME['accent']` drifting off it.
+# That accent is the application's single interactive signal amber (PALETTE_DARK['accent'])
+# -- there is no longer a separate violet `CHROME['accent']` drifting off it.  The tint is
+# the amber at 16% over whatever surface it sits on.
 CHROME = {
     'accent': PALETTE_DARK['accent'],
-    'accent_tint': 'rgba(59, 130, 246, 0.16)',
+    'accent_tint': 'rgba(232, 149, 47, 0.16)',
     'ahead': '#3b3b44',
     'muted': '#8888aa',
 }

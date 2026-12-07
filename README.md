@@ -48,9 +48,11 @@ the key to all four, and every mark also appears in the value's tooltip.
 > operation, and the raw tensors. Phase 1 (provenance marks, template tokens, the
 > attention-sink note) and Phase 2 (the outcome and the map, in the destination preface:
 > prompt chips, the top-10 logits as a score dot plot, a clickable pipeline strip and a
-> per-layer attention depth view) are done. Phase 3 (one card per operation) is under way,
-> so on this branch `test_recap.py` has known failures — see the status table in
-> `CLAUDE.md`. The plan for the rest is at the end of `CLAUDE.md`.
+> per-layer attention depth view) are done. Phase 3 is superseded: the recap is being
+> rebuilt as a step-by-step walkthrough in 9 steps (text → tokens → vectors → attention →
+> logits → the chosen token), one stage at a time. See `concepts_brief.md` and the
+> "Walkthrough rebuild" table in `docs/redesign.md`. On this branch `test_recap.py` has
+> known failures; see `CLAUDE.md`.
 
 ## Requirements
 
