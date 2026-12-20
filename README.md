@@ -1,32 +1,74 @@
 # TensorScope
 
-Watch a real language model answer a real prompt — and inspect the *exact* tensors it
+Watch a real language model answer a real prompt, and inspect the *exact* tensors it
 produced while doing it.
 
 TensorScope loads a Hugging Face causal LM into its own process, runs it with a custom
-eager attention implementation plus PyTorch forward hooks, and shows you every
-intermediate tensor from the run: tokenization, embeddings, per-layer Q/K/V before and
-after RoPE, the pre-softmax attention scores, the attention weights (as a heatmap), the
-attention block output, and each layer's output.
+eager attention implementation plus PyTorch forward hooks, and keeps every intermediate
+tensor from the run: tokenization, embeddings, per-layer Q/K/V before and after RoPE, the
+pre-softmax attention scores, the attention weights, the attention block output, each
+layer's output, and the logits that chose the first answer token.
 
 **No value is ever inferred, simulated, or reconstructed.** Everything displayed is a
 tensor the running model actually computed. Before a run can be saved or displayed,
 TensorScope re-runs the same prefill with stock attention and requires the logits to match
-bit for bit — if the capture machinery perturbed the computation at all, the run is thrown
+bit for bit. If the capture machinery perturbed the computation at all, the run is thrown
 away rather than shown to you.
 
+There are two ways to look at a run:
+
+- **The desktop app** (`TensorScope.py`, PyQt5) loads a model, captures a run, saves it,
+  and opens a Computation Recap with three modes: *Understand*, *Internals* and
+  *Raw tensors*.
+- **The browser explainer** (`explainer/` + `explainer_server.py`) follows one token
+  through a decoder-layer diagram built from a saved run. It reads saved runs only, so it
+  needs no model, no GPU and no internet.
+
 ---
+
+## Quick start on Windows
+
+Open **PowerShell** in the folder you cloned and paste this whole block. It creates the
+virtual environment, installs everything, builds the explainer, and opens it in your
+browser. It is safe to paste again: steps that are already done are skipped.
+
+```powershell
+if (-not (Test-Path .venv)) { python -m venv .venv }
+$py = ".\.venv\Scripts\python.exe"
+& $py -c "import torch, transformers, PyQt5" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    & $py -m pip install --index-url https://download.pytorch.org/whl/cu128 torch
+    & $py -m pip install -r requirements.txt
+}
+if (-not (Test-Path explainer\node_modules)) { npm --prefix explainer install }
+npm --prefix explainer run build --silent -- --logLevel error
+& $py explainer_server.py
+```
+
+The explainer opens at http://127.0.0.1:8765/. Press `Ctrl+C` in the terminal to stop it.
+
+- **No saved runs yet?** Capture one first, from the desktop app (replace the last line
+  with `& $py TensorScope.py`) or from the terminal:
+  `& $py capture_fixture.py "The cat sat beside the other cat."`
+- **Desktop app instead of the explainer:** replace the last line with
+  `& $py TensorScope.py`.
+- **No NVIDIA GPU:** the cu128 line installs a CUDA build of torch, which still runs on
+  CPU, only slowly. For a smaller download, use `& $py -m pip install torch` instead.
+- The block needs **Python 3.10+** and **Node.js 18+** on your `PATH`. Don't run it from
+  an Anaconda prompt (see [Install](#install)).
 
 ## Requirements
 
 - **Python 3.10+**
-- **An NVIDIA GPU is strongly recommended.** CPU works but is slow. The default model needs
-  about **8 GB of VRAM**; see [Choosing a model](#choosing-a-model) for smaller options.
+- **Node.js 18+**, only to build the browser explainer.
+- **An NVIDIA GPU is strongly recommended** for capturing. CPU works but is slow. The
+  default model needs about **8 GB of VRAM**; see [Choosing a model](#choosing-a-model)
+  for smaller options. Viewing saved runs needs no GPU.
 - ~8 GB of disk for the default model weights (downloaded once, cached by Hugging Face).
 
 ## Install
 
-> **Use a virtual environment.** Do not install into an Anaconda base environment — conda's
+> **Use a virtual environment.** Do not install into an Anaconda base environment: conda's
 > MKL and pip's torch both ship `libiomp5md.dll`, which produces `OMP: Error #15`. The
 > usual workaround for that error warns it "may silently produce incorrect results", which
 > is unacceptable for a tool whose entire purpose is exact numbers.
@@ -39,8 +81,9 @@ python -m venv .venv
 
 **Windows**
 
-```bash
-./.venv/Scripts/python.exe -m pip install -r requirements.txt
+```powershell
+.\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu128 torch
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 **Linux / macOS**
@@ -49,65 +92,92 @@ python -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
 ```
 
-### If you have an RTX 50-series card (Blackwell, sm_120)
-
-Default PyPI torch ships no kernels for these GPUs. Install torch from the CUDA 12.8 index
-*first*, then the rest:
-
-```bash
-./.venv/Scripts/python.exe -m pip install --index-url https://download.pytorch.org/whl/cu128 torch
-./.venv/Scripts/python.exe -m pip install -r requirements.txt
-```
-
+On Windows, PyPI's default torch is CPU-only, which is why torch comes from the CUDA 12.8
+index first. That index is also the one RTX 50-series (Blackwell, sm_120) cards need.
 Check that your card is covered:
 
-```bash
-./.venv/Scripts/python.exe -c "import torch; print(torch.cuda.get_arch_list())"
+```powershell
+.\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_arch_list())"
 ```
 
-## Run it
+**Browser explainer** (any OS):
 
 ```bash
-./.venv/Scripts/python.exe TensorScope.py        # Windows
+npm --prefix explainer install
+npm --prefix explainer run build
+```
+
+## The desktop app
+
+```powershell
+.\.venv\Scripts\python.exe TensorScope.py        # Windows
 ./.venv/bin/python TensorScope.py                # Linux/macOS
 ```
 
-Then, in the window:
+The sidebar has **Live Capture**, **Saved Runs**, **Settings** and **About**.
 
-1. **Model** — leave the default (`Qwen/Qwen3-4B`) or type another Hugging Face model id.
-2. Click **Load model.** The first run downloads the weights, so expect a wait; the status
-   line reports progress and finishes with the layer count, hidden size and device.
-3. Type a question into **Prompt** (e.g. *What is the capital of France?*).
-4. Click **Run Model.** The answer streams into **Model answer**, the run is saved, and a
-   **Computation Recap** window opens with the captured tensors. The recap is modal — close
-   it to get back to the main window.
-5. In the recap, click any **Layer *n*** header to expand it. Layers build their contents
-   on first expand, which is why a 36-layer model opens instantly.
-6. **Saved Runs** lists every past capture; select one and click **Open Recap** to
-   reopen it. The stored tensors are the original values, at their original dtype.
-   To browse a database from somewhere else, click **Choose Database…** (also on the
-   **Settings** screen) — no GPU or model load needed. `--db /path/to/runs.sqlite3`
-   does the same thing from a terminal.
+1. **Settings → Model:** leave the default (`Qwen/Qwen3-4B`) or type another Hugging Face
+   model id, then click **Load**. The first load downloads the weights, so expect a wait;
+   the status line reports progress.
+2. **Live Capture:** type a question into **Prompt** (for example *What is the capital of
+   France?*) and click **Run Capture**. The answer streams into **Response**, the run is
+   saved, and the Computation Recap opens.
+3. **The recap** has three modes, meant to be read in order:
+   - **Understand**: what the model did with this prompt: the tokens it received, how
+     context is built, why each token was chosen, and what the capture can't tell you.
+   - **Internals**: the architecture one step at a time: embedding, the six steps of a
+     decoder layer, vocabulary scores, and the next pass.
+   - **Raw tensors**: every captured array, picked by phase, layer and tensor.
+4. **Saved Runs** lists every past capture. Select one and click **Open Recap** to reopen
+   it. The stored tensors are the original values at their original dtype. **Choose
+   Database…** opens a database from somewhere else.
+
+Command-line options:
+
+| Option | What it does |
+| --- | --- |
+| `--db PATH` | open this runs database instead of the default |
+| `--demo` | browse saved runs only; never imports torch (also the automatic fallback when torch is missing) |
+| `--self-test` | fast torch-free check of persistence and display helpers |
+
+To browse saved runs on a machine with no GPU, `requirements_demo.txt` installs only
+numpy, matplotlib and PyQt5; then run `TensorScope.py --demo`.
 
 Prompts are capped at **256 tokens**, because attention tensors grow with the square of the
 prompt length.
 
-## Explainer prototype (web, in review)
-
-A browser-based explainer that follows one token through a saved capture lives in
-`explainer/`, served read-only by `explainer_server.py`. It needs Node.js only to build;
-viewing saved runs needs no model, no GPU and no internet. See `docs/explainer-v1.md`.
+## The browser explainer
 
 ```powershell
-npm --prefix explainer install
-npm --prefix explainer run build
-.\.venv\Scripts\python.exe explainer_server.py          # opens http://127.0.0.1:8765/
-# optional: capture your own prompt into a separate database first
-.\.venv\Scripts\python.exe capture_fixture.py "The cat sat beside the other cat."
-# tests
-.\.venv\Scripts\python.exe test_explainer_server.py
-npm --prefix explainer test
+.\.venv\Scripts\python.exe explainer_server.py                 # opens http://127.0.0.1:8765/
+.\.venv\Scripts\python.exe explainer_server.py --no-browser --port 8766
+.\.venv\Scripts\python.exe explainer_server.py --db path\to\runs.sqlite3   # repeatable
 ```
+
+By default it serves every run in `tensorscope_runs.sqlite3` and `explainer_runs.sqlite3`.
+Pick a run from the header, then a token position from the strip under it. The diagram is
+one decoder layer, with the residual stream along the bottom:
+
+- **Click a block** to focus it; switch between *overview*, *focus* and *inspect* in its
+  header. Inspect shows the captured numbers, and hovering any cell shows its exact stored
+  value.
+- **Play** sends the selected token through the layer, then the next.
+- **Keys:** `←` `→` operation, `↑` `↓` layer, `[` `]` head, `I` inspect, `Esc` back,
+  `Space` play/pause.
+
+The server is read-only and bound to `127.0.0.1`. It opens databases with SQLite
+`mode=ro`, and every run still passes the full validation before the browser sees it.
+
+To capture a prompt into a separate database just for the explainer (loads the model, so a
+GPU is recommended):
+
+```powershell
+.\.venv\Scripts\python.exe capture_fixture.py "The cat sat beside the other cat."
+.\.venv\Scripts\python.exe capture_fixture.py "Your prompt" --model Qwen/Qwen2.5-0.5B-Instruct
+```
+
+Design notes, the operation-to-tensor map and the known limitations are in
+`docs/explainer-v1.md`.
 
 ## Choosing a model
 
@@ -131,28 +201,30 @@ better demonstration.
 
 ## Verifying the capture yourself
 
-Don't take the "no simulated tensors" claim on trust — check it:
+Don't take the "no simulated tensors" claim on trust. Check it:
 
-```bash
-./.venv/Scripts/python.exe verify_capture.py                # Qwen2.5-0.5B-Instruct: quick
-./.venv/Scripts/python.exe verify_capture.py Qwen/Qwen3-4B  # the default model
+```powershell
+.\.venv\Scripts\python.exe verify_capture.py                # Qwen2.5-0.5B-Instruct: quick
+.\.venv\Scripts\python.exe verify_capture.py Qwen/Qwen3-4B  # the default model
 ```
 
 This loads a real model, runs a real capture, and asserts that:
 
 - the capture attention implementation is **bitwise identical** to the transformers eager
   path, on **every** captured call (every layer, both captured passes);
-- the prefill logits are identical to stock eager attention — max abs difference exactly
+- the prefill logits are identical to stock eager attention: max abs difference exactly
   `0.0`, not a tolerance;
 - `softmax(captured scores)` reproduces the captured weights within bf16 rounding;
 - every required tensor is present for every layer of both passes;
 - the SQLite round-trip is bit-exact and never changes a dtype.
 
-There is also a fast check with no torch or GPU required, covering the persistence and
-display helpers:
+The other test suites need no GPU and only read your saved runs:
 
-```bash
-./.venv/Scripts/python.exe TensorScope.py --self-test
+```powershell
+.\.venv\Scripts\python.exe TensorScope.py --self-test     # persistence + display helpers, seconds
+.\.venv\Scripts\python.exe test_recap.py                   # builds every recap view over every saved run, ~2 min
+.\.venv\Scripts\python.exe test_explainer_server.py        # served slices are bit-exact; databases unchanged
+npm --prefix explainer test                                # explainer index and number helpers
 ```
 
 ## What gets captured
@@ -166,38 +238,55 @@ Per layer, per pass:
 | Tensor | What it is |
 | --- | --- |
 | `normalized_input` | layer input after RMSNorm |
-| `q`, `k`, `v` | raw projection outputs — **before** RoPE and QK-norm |
-| `q_attended`, `k_attended`, `v_attended` | the tensors that actually enter QKᵀ — after RoPE, with GQA heads already expanded |
+| `q`, `k`, `v` | raw projection outputs, **before** RoPE and QK-norm |
+| `q_attended`, `k_attended`, `v_attended` | the tensors that actually enter QKᵀ: after RoPE, with GQA heads already expanded |
 | `attention_scores` | the pre-softmax matrix, exactly as handed to softmax |
-| `attention_weights` | post-softmax attention (shown as the heatmap) |
-| `attention_output` | `W_o · concat(heads)` — the attention block's output |
+| `attention_weights` | post-softmax attention |
+| `attention_output` | `W_o · concat(heads)`, the attention block's output |
 | `layer_output` | the decoder layer's output |
 
-Plus the token embeddings for the pass.
+Plus the token embeddings for each pass, and the prefill logits row that chose the first
+generated token.
 
 ## Where things are stored
 
-- `tensorscope_runs.sqlite3` — saved runs and their tensors, in the project directory.
-  Arrays are stored as compressed `np.save` blobs with the dtype preserved exactly. This
-  file grows quickly; deleting it just clears your run history.
+- `tensorscope_runs.sqlite3`: runs captured by the desktop app, in the project directory
+  (in a packaged build, in the OS app-data folder instead). Arrays are stored as compressed
+  `np.save` blobs with the dtype preserved exactly. This file grows quickly; deleting it
+  just clears your run history.
+- `explainer_runs.sqlite3`: runs captured by `capture_fixture.py`.
 - Model weights live in the standard Hugging Face cache, not here.
+
+Both databases are git-ignored.
+
+## Packaged builds
+
+`build/` holds PyInstaller scripts (`build_windows.ps1`, `build_macos.sh`,
+`build_linux.sh`, `tensorscope.spec`). They bundle CPU-only torch from
+`requirements_bundle.txt`; `INSTALL_GPU.md` explains how to swap in a CUDA build afterwards.
 
 ## Troubleshooting
 
-**`OMP: Error #15` / duplicate `libiomp5md.dll`** — torch was installed alongside conda's
+**`OMP: Error #15` / duplicate `libiomp5md.dll`**: torch was installed alongside conda's
 MKL. Create a fresh venv and install there. Don't set `KMP_DUPLICATE_LIB_OK`.
 
-**`no kernel image is available for execution on the device`** — your GPU needs newer CUDA
-wheels than PyPI's default build. See the cu128 instructions above.
+**`no kernel image is available for execution on the device`**: your GPU needs newer CUDA
+wheels than PyPI's default build. Install torch from the cu128 index as shown above.
 
-**CUDA out of memory** — use a smaller model (`Qwen/Qwen2.5-0.5B-Instruct`) or a shorter
+**CUDA out of memory**: use a smaller model (`Qwen/Qwen2.5-0.5B-Instruct`) or a shorter
 prompt. Attention tensors are retained for every layer, so memory scales with layer count
 and with the square of the prompt length.
 
-**The run was discarded with a message about logits differing** — that is the safety gate
+**The run was discarded with a message about logits differing**: that is the safety gate
 working. It means the capture would not have shown you the tensors this model normally
 computes, so nothing was saved. Most likely cause is a transformers version whose eager
 attention path changed.
 
->claude --resume c3c9511e-a38a-4954-a3fc-0aabceaa5e19
+**The explainer page says `Run: npm --prefix explainer run build`**: the web app hasn't
+been built yet. Run that command, or paste the quick-start block again.
 
+**The explainer says "No saved runs found"**: capture a run with the desktop app or
+`capture_fixture.py` first.
+
+**`OSError: [WinError 10048]` when starting the explainer**: port 8765 is already in use,
+usually by an explainer you started earlier. Close it, or pass `--port 8766`.

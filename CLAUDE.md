@@ -5,17 +5,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 TensorScope inspects the *exact* intermediate tensors produced during a real local LLM
-forward pass, so a reader can watch an actual model answer an actual prompt. It is a
-single PyQt5 desktop app:
+forward pass, so a reader can watch an actual model answer an actual prompt. Two front
+ends share one capture and persistence core:
 
-- **`TensorScope.py`** — loads a Hugging Face causal LM **in-process**, runs it with a
-  custom eager attention implementation plus forward hooks, persists every captured
-  tensor to SQLite, and renders a read-only, two-mode "Computation Recap" (tokenization,
-  embeddings, per-layer Q/K/V before and after RoPE, attention scores/weights, attention
-  block output, layer output, plus an attention-weight heatmap).
+- **`TensorScope.py`** — the PyQt5 desktop app. Loads a Hugging Face causal LM
+  **in-process**, runs it with a custom eager attention implementation plus forward hooks,
+  persists every captured tensor to SQLite, and renders a read-only, three-mode
+  "Computation Recap" (Understand, Internals, Raw tensors).
+- **`explainer_server.py` + `explainer/`** — a browser explainer (Svelte 5 + Vite) that
+  follows one token through a decoder-layer diagram. It only *reads* saved runs; see
+  [The browser explainer](#the-browser-explainer).
 - **`verify_capture.py`** — loads a real model and proves the capture is faithful and
-  complete. This is the test suite that matters; `--self-test` only covers the
-  torch-free helpers.
+  complete. This is the test suite that matters; the others only cover helpers and
+  presentation over already-saved runs.
 
 The design invariant that shapes everything: **no tensor is ever inferred, simulated, or
 reconstructed.** Every displayed value must be a tensor the running model actually
@@ -35,13 +37,29 @@ references to `TENSORSCOPE_RUNNER_URL`, `CaptureClient`, `/v1/capture/generate`,
 
 ```bash
 python -m venv .venv                                        # see requirements.txt: MUST be a venv
+./.venv/Scripts/python.exe -m pip install --index-url https://download.pytorch.org/whl/cu128 torch
 ./.venv/Scripts/python.exe -m pip install -r requirements.txt
+npm --prefix explainer install                              # explainer only; Node 18+
 
 ./.venv/Scripts/python.exe TensorScope.py                   # launch the GUI
+./.venv/Scripts/python.exe TensorScope.py --demo            # browse saved runs, never imports torch
+./.venv/Scripts/python.exe TensorScope.py --db PATH         # open another runs database
+
+npm --prefix explainer run build                            # build explainer/dist
+./.venv/Scripts/python.exe explainer_server.py              # serve it on 127.0.0.1:8765
+./.venv/Scripts/python.exe capture_fixture.py "prompt"      # capture into explainer_runs.sqlite3
+
 ./.venv/Scripts/python.exe TensorScope.py --self-test       # torch-free: persistence + display helpers
+./.venv/Scripts/python.exe test_recap.py                    # every recap view over every saved run (~2 min)
+./.venv/Scripts/python.exe test_explainer_server.py         # served slices bit-exact, DBs byte-identical after
+npm --prefix explainer test                                 # vitest: lib/math + lib/layout
+npm --prefix explainer run check                            # svelte-check (3 known type errors in QKVNode/RopeNode)
 ./.venv/Scripts/python.exe verify_capture.py                # real model, real capture, full assertions
 ./.venv/Scripts/python.exe verify_capture.py Qwen/Qwen3-4B  # verify the default model too
 ```
+
+The README has a one-paste Windows PowerShell block that does all the setup and launches
+the explainer; keep it working when you change install steps.
 
 `verify_capture.py` defaults to `Qwen/Qwen2.5-0.5B-Instruct` because it exercises the
 mechanism cheaply. Run it against `Qwen/Qwen3-4B` as well before trusting a change: Qwen3
@@ -55,7 +73,8 @@ shape assumptions that the 0.5B model does not.
   (`KMP_DUPLICATE_LIB_OK=TRUE`) warns it "may silently produce incorrect results", which
   disqualifies it for a tool whose entire purpose is exact numerics. Use a venv.
 - **Blackwell / sm_120 (RTX 50-series) needs cu128 wheels.** Default PyPI torch has no
-  kernels for it. `pip install --index-url https://download.pytorch.org/whl/cu128 torch`.
+  kernels for it (and on Windows is CPU-only anyway).
+  `pip install --index-url https://download.pytorch.org/whl/cu128 torch`.
 
 ## How capture works
 
@@ -170,7 +189,8 @@ attention matrices retained). An 8B model in bf16 (~16.4 GB) does not fit 15.9 G
 - `ModelCapture` does the loading and capture. `LoadWorker` and `GenerationWorker`
   (`QThread`) keep both off the Qt event loop and marshal progress/text/results/errors
   back via signals.
-- `RunDatabase` (SQLite, `tensorscope_runs.sqlite3`) stores runs + tensors.
+- `RunDatabase` (SQLite, `DB_PATH` = `tensorscope_runs.sqlite3` beside the script, or the
+  OS app-data folder in a frozen PyInstaller build) stores runs + tensors.
   Generated-token tensors are stored under a `first_generated_token:` name prefix and the
   embedding at `layer_index = -1`; `load()` reverses this convention. `final_logits` also
   rides at `layer_index = -1`, so **its branch in `load()` must precede the by-layer
@@ -184,11 +204,12 @@ attention matrices retained). An 8B model in bf16 (~16.4 GB) does not fit 15.9 G
 - `numeric_sample` / `display_matrix` sample tensors **for display only** (5×5 text
   preview, ≤96×96 heatmap). They must never mutate or replace persisted data.
 
-### The recap is four modules, and the layering is the point
+### The recap is layered modules, and the layering is the point
 
 ```
 tensorscope_content.py   pure copy + data; imports nothing of ours
 tensorscope_common.py    presentation primitives (no journey logic)
+tensor_widgets.py        TensorInspector, AttentionExplorer
 tensorscope_views.py     the three journeys
 tensorscope_ui.py        ComputationRecap, the shell
 TensorScope.py           capture, persistence, app; imports the shell
@@ -220,7 +241,13 @@ import would run while `TensorScope` is still half-initialised. Don't move that 
   run's.
 - Copy never lives inline in a widget. `TENSOR_LABELS`, `TENSOR_EXPLANATIONS`,
   `LEARN_STAGES`, `INTERNALS_STAGES`, `INTERNALS_STEPS`, `WHAT_WE_KNOW`,
-  `WHAT_WE_CANNOT_CONCLUDE` and `STOP_REASONS` are all in `tensorscope_content`.
+  `WHAT_WE_CANNOT_CONCLUDE`, `STOP_REASONS` and the explainer's `EXPLAINER_OPERATIONS`
+  are all in `tensorscope_content`.
+- `tensorscope_content` also holds a guided-lesson script (`LESSON_SCENES`, `REVEALS`,
+  `TERMS`, `CHECKPOINTS`) from an unfinished "quizlet mode". No view renders it yet:
+  Understand is still `LearnView` over `LEARN_STAGES`. When a `LessonView` is written,
+  swap it in `tensorscope_ui.MODES` and the `TensorScope.py` import together; importing a
+  view that doesn't exist is what broke the app on main once.
   `--self-test` formats every stage's copy against `learn_facts()`, so a stage naming a
   field that function does not supply fails the test instead of raising `KeyError` in front
   of a reader.
@@ -248,3 +275,53 @@ back to the model dtype, and bf16 has an 8-bit mantissa, so the relative step is
 2⁻⁸ ≈ 0.0039. The measured disagreement (1.9e-3) sits right where that predicts. Don't
 "fix" it by loosening further or by recomputing in float32 — the captured weights are the
 ones the model used.
+
+## The browser explainer
+
+`explainer_server.py` is a stdlib `ThreadingHTTPServer` bound to `127.0.0.1` that serves
+`explainer/dist` plus a small JSON/binary API. It imports `TensorScope` for the capture
+core only and must stay **read-only**:
+
+- `ReadOnlyDatabase` overrides `RunDatabase` so `_setup()` never writes and every
+  connection is SQLite `mode=ro`. `test_explainer_server.py` hashes each database before
+  and after and fails if a byte changed.
+- Every run goes through `RunDatabase.load()`, so `RunCapture.validate()` gates what the
+  browser can see; a refused run answers 422.
+- `/api/runs/<key>/tensor?phase&layer&name&sel` returns raw little-endian float32 with
+  `X-Shape` / `X-Source-Shape` headers. It refuses anything not already float32 rather than
+  casting, and `parse_selector` accepts only ints and plain slices (no steps, no fancy
+  indexing). Slices are bit-exact; the test checks that against `load()`.
+- The static handler refuses any path that resolves outside `explainer/dist`
+  (`test_static_files_stay_inside_dist`).
+- Model structure (QK-norm, norm/MLP classes) comes from `architecture()`, which
+  instantiates the model class on the **meta device** from the local HF cache with
+  `local_files_only=True`; it never downloads or allocates weights, and reports
+  "unavailable" instead of guessing.
+
+The web app (`explainer/src`):
+
+```
+lib/api.ts          fetch + slice cache (captures are immutable, so slices never go stale)
+lib/state.svelte.ts the single selection (run, phase, position, layer, head, op, level)
+lib/layout.ts       fisheye layout of the 12-node layer diagram
+lib/math.ts         index helpers + exact float32 formatting (f32), tested
+lib/color.ts        the data colour scales
+components/         Diagram (the graph + playback) and one component per node
+```
+
+- Colour rule: amber (`--sel`) means **your selection only**: the chosen token, layer,
+  pinned row/key and play highlight. Data scales must never approach it. Values use
+  blue/rose diverging, attention weights a cyan sequential ramp (`lib/color.ts`).
+- Every displayed number is a captured value or labelled derived (`.derived`), matching
+  the evidence tiers of the desktop recap. The A·V mix, residual sum and MLP interior are
+  not captured and are shown as conceptual, never computed in the browser.
+- `vite.config.ts` targets `chrome87` (Qt 5.15 WebEngine) so the same bundle could later
+  be embedded in the desktop app.
+- Design notes and the operation→tensor map: `docs/explainer-v1.md`.
+
+## Packaging
+
+`build/` holds PyInstaller scripts (`build_windows.ps1`, `build_macos.sh`,
+`build_linux.sh`, `tensorscope.spec`) that bundle CPU-only torch from
+`requirements_bundle.txt`; `INSTALL_GPU.md` covers swapping in a CUDA build.
+`requirements_demo.txt` is the torch-free set for `--demo`.
