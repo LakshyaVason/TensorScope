@@ -92,6 +92,23 @@ Then, in the window:
 Prompts are capped at **256 tokens**, because attention tensors grow with the square of the
 prompt length.
 
+## Explainer prototype (web, in review)
+
+A browser-based explainer that follows one token through a saved capture lives in
+`explainer/`, served read-only by `explainer_server.py`. It needs Node.js only to build;
+viewing saved runs needs no model, no GPU and no internet. See `docs/explainer-v1.md`.
+
+```powershell
+npm --prefix explainer install
+npm --prefix explainer run build
+.\.venv\Scripts\python.exe explainer_server.py          # opens http://127.0.0.1:8765/
+# optional: capture your own prompt into a separate database first
+.\.venv\Scripts\python.exe capture_fixture.py "The cat sat beside the other cat."
+# tests
+.\.venv\Scripts\python.exe test_explainer_server.py
+npm --prefix explainer test
+```
+
 ## Choosing a model
 
 Any model you point TensorScope at must:

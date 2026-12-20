@@ -1005,3 +1005,204 @@ def learn_facts(capture: Any) -> dict[str, Any]:
         "first_token": visible_text(generated[0]) if generated else "—",
         "final_position": max(prompt_count - 1, 0),
     }
+
+
+# ── Explainer prototype: one entry per node of the architecture diagram ──────────
+# Stable ids: the web explainer (explainer/) addresses operations by these keys, and
+# future replay/breakpoint features will too.  Copy teaches the general concept only;
+# measured numbers live in the inspector, never here.  `tensors` names the stored
+# arrays a node displays (keys of TENSOR_LABELS, or "embedding"/"logits"); an empty
+# list means the capture does not retain this operation's result.
+EXPLAINER_OPERATIONS = [
+    {
+        "id": "tokens", "label": "Tokens", "title": "Text becomes token IDs",
+        "enters": "Your prompt, wrapped in the model's chat template.",
+        "does": "A fixed tokenizer splits the text into pieces from a vocabulary it learned "
+                "before training, and replaces each piece with its integer ID.",
+        "leaves": "One integer per position. Position matters: the same word twice is two "
+                  "positions with the same ID.",
+        "why": "The network does arithmetic on numbers, not letters. Pieces smaller than words "
+               "let a fixed vocabulary spell any text.",
+        "next": "Each ID selects one row of the embedding table.",
+        "tex": r"\text{text} \;\mapsto\; (t_0, t_1, \dots, t_{T-1}),\quad t_i \in \{0,\dots,|V|-1\}",
+        "vars": [["T", "number of positions in the prompt"], ["|V|", "vocabulary size"]],
+        "deeper": "Chat models add template tokens around your text (role markers, line breaks, "
+                  "end-of-turn markers). They are real inputs: the model attends to them like "
+                  "any other position.",
+        "tensors": [], "tier": "observed",
+    },
+    {
+        "id": "embed", "label": "Embedding", "title": "An ID becomes a vector",
+        "enters": "One token ID.",
+        "does": "Looks up row t of a learned table E. Nothing is computed: it is a lookup.",
+        "leaves": "A vector with one number per hidden dimension. This vector starts the "
+                  "residual stream for this position.",
+        "why": "A vector can be nudged a little in many directions at once, so later layers "
+               "can add information to it gradually.",
+        "next": "The residual stream enters decoder layer 0.",
+        "tex": r"x_i^{(0)} = E[t_i] \in \mathbb{R}^{d}",
+        "vars": [["E", "embedding table, |V| × d (learned, not stored by TensorScope)"],
+                 ["d", "hidden width"], ["x_i^{(0)}", "residual stream at position i before layer 0"]],
+        "deeper": "Identical IDs get identical embeddings. Two occurrences of the same word only "
+                  "start to differ once attention mixes in their different contexts.",
+        "tensors": ["embedding"], "tier": "observed",
+    },
+    {
+        "id": "norm", "label": "RMSNorm", "title": "Rescale before attention",
+        "enters": "The residual stream vector for this position at this layer.",
+        "does": "Divides the vector by its root-mean-square size, then multiplies each dimension "
+                "by a learned gain.",
+        "leaves": "A vector of the same width with a controlled overall size.",
+        "why": "The residual stream grows as layers add to it. Normalizing keeps the inputs to "
+               "the projections in a stable range regardless of depth.",
+        "next": "The normalized vector is multiplied by three different matrices: Q, K and V.",
+        "tex": r"\hat{x} = \frac{x}{\sqrt{\tfrac{1}{d}\sum_{k} x_k^2 + \varepsilon}} \odot \gamma",
+        "vars": [["x", "residual stream at this position"], ["d", "hidden width"],
+                 ["\\varepsilon", "small constant for numerical safety"],
+                 ["\\gamma", "learned per-dimension gain (not stored)"]],
+        "deeper": "Only the copy that goes into attention is normalized. The residual stream "
+                  "itself bypasses this block unchanged and is added back later.",
+        "tensors": ["normalized_input"], "tier": "observed",
+    },
+    {
+        "id": "qkv", "label": "Q · K · V", "title": "One vector, three roles",
+        "enters": "The normalized vector.",
+        "does": "Three learned matrices project it into a query, a key and a value. Each is cut "
+                "into heads of equal width.",
+        "leaves": "Query: what this position is looking for. Key: how other positions can find "
+                  "it. Value: what it contributes if found.",
+        "why": "Separating 'what I want' from 'what I offer' lets a position search for "
+               "information without having to contain it.",
+        "next": "Queries and keys get positional information; values do not.",
+        "tex": r"q = \hat{x} W_Q,\quad k = \hat{x} W_K,\quad v = \hat{x} W_V",
+        "vars": [["W_Q, W_K, W_V", "learned projection matrices (not stored)"],
+                 ["H", "number of query heads"], ["H_{kv}", "number of key/value heads"]],
+        "deeper": "With grouped-query attention there are fewer key/value heads than query heads; "
+                  "each key/value head is shared by a group of H / H_kv query heads. The inspector "
+                  "folds each vector into one row per head so the grouping is visible.",
+        "tensors": ["q", "k", "v"], "tier": "observed",
+    },
+    {
+        "id": "rope", "label": "Position", "title": "Queries and keys learn where they are",
+        "enters": "Raw query and key heads. Values pass by untouched.",
+        "does": "Where the architecture has it, each query and key head is first RMS-normalized "
+                "(QK-norm). Then rotary position embedding (RoPE) rotates pairs of dimensions by "
+                "angles that depend on the position.",
+        "leaves": "Queries and keys whose dot product depends on how far apart two positions are. "
+                  "Key/value heads are repeated so every query head has its own copy.",
+        "why": "Attention itself is blind to order. Rotating by position makes 'two tokens back' "
+               "something a dot product can detect.",
+        "next": "Each query is compared with every allowed key.",
+        "tex": r"\begin{gathered}\tilde q_i = R_{i}\,q_i,\quad \tilde k_j = R_{j}\,k_j \\ \tilde q_i^{\top}\tilde k_j = q_i^{\top} R_{j-i}\, k_j\end{gathered}",
+        "vars": [["R_i", "block-diagonal rotation for position i"],
+                 ["\\tilde q, \\tilde k", "the tensors that actually enter the dot product"]],
+        "deeper": "V is never rotated: positional information only shapes who attends to whom, "
+                  "not what is carried. The tensor after QK-norm but before RoPE is not stored "
+                  "by this capture.",
+        "tensors": ["q_attended", "k_attended", "v_attended"], "tier": "observed",
+    },
+    {
+        "id": "scores", "label": "Scores", "title": "How well does each key match?",
+        "enters": "One query vector (this position, this head) and the keys of every position.",
+        "does": "Takes the dot product of the query with each key and scales it by 1/√d_h. "
+                "Keys from later positions are masked: a very large negative number is added.",
+        "leaves": "One score per key. Higher means a better match. Masked keys are not small "
+                  "scores; they are forbidden.",
+        "why": "A causal model must predict text it has not seen, so a position may only read "
+               "itself and earlier positions.",
+        "next": "Softmax turns the scores into weights.",
+        "tex": r"s_{ij} = \frac{\tilde q_i^{\top} \tilde k_j}{\sqrt{d_h}} + m_{ij},\quad m_{ij} = \begin{cases}0 & j \le i\\ -\infty & j > i\end{cases}",
+        "vars": [["i", "query position (absolute)"], ["j", "key position"],
+                 ["d_h", "head width"], ["m_{ij}", "causal mask"]],
+        "deeper": "During generation the new token's query is compared with every cached key, "
+                  "including its own, so nothing is masked in that row.",
+        "tensors": ["attention_scores"], "tier": "observed",
+    },
+    {
+        "id": "softmax", "label": "Softmax", "title": "Scores become a distribution",
+        "enters": "The row of scores for this query.",
+        "does": "Exponentiates every score and divides by the total, so the row sums to 1. "
+                "Masked keys become exactly 0.",
+        "leaves": "Attention weights: how much of each allowed position's value to take.",
+        "why": "Weights that are positive and sum to one make the next step an average, and "
+               "the exponential lets a clearly better match dominate.",
+        "next": "The weights mix the value vectors.",
+        "tex": r"a_{ij} = \frac{e^{s_{ij}}}{\sum_{j' \le i} e^{s_{ij'}}}",
+        "vars": [["a_{ij}", "attention weight of query i on key j"]],
+        "deeper": "This softmax runs over positions, separately for every head and query. It is "
+                  "unrelated to the softmax over the vocabulary at the very end. Attention "
+                  "weights show where a head read from, not why the model answered as it did.",
+        "tensors": ["attention_weights"], "tier": "observed",
+    },
+    {
+        "id": "weighted", "label": "A · V", "title": "A weighted average of values",
+        "enters": "The attention weights for this query and the value vectors of the allowed "
+                  "positions.",
+        "does": "Multiplies each value vector by its weight and adds them up.",
+        "leaves": "One head-width vector per head: what this head gathered for this position.",
+        "why": "This is the only step where information moves between positions.",
+        "next": "All heads are concatenated and projected back to the hidden width.",
+        "tex": r"o_i^{(h)} = \sum_{j \le i} a_{ij}^{(h)}\, \tilde v_j^{(h)}",
+        "vars": [["o_i^{(h)}", "head h's output at position i"],
+                 ["\\tilde v_j", "value of key position j (expanded to this head)"]],
+        "deeper": "The weights and value vectors shown are captured. The resulting sum is passed "
+                  "straight to the output projection and is not retained by this capture.",
+        "tensors": ["attention_weights", "v_attended"], "tier": "conceptual",
+    },
+    {
+        "id": "heads", "label": "Heads · W_o", "title": "Heads merge into one update",
+        "enters": "The outputs of every head at this position.",
+        "does": "Concatenates them and multiplies by the output matrix W_o.",
+        "leaves": "An update vector with the hidden width: the attention block's output.",
+        "why": "Different heads look for different relations; W_o decides how each one's "
+               "findings are written back into the shared stream.",
+        "next": "The update is added to the residual stream.",
+        "tex": r"u_i = \big[o_i^{(1)} \,\|\, \cdots \,\|\, o_i^{(H)}\big]\, W_O",
+        "vars": [["\\|", "concatenation"], ["W_O", "learned output projection (not stored)"]],
+        "deeper": "This output is o_proj's result. It is not 'attention times V'; that product is "
+                  "the previous step.",
+        "tensors": ["attention_output"], "tier": "observed",
+    },
+    {
+        "id": "add_attn", "label": "+", "title": "Residual connection",
+        "enters": "The residual stream that bypassed attention, and attention's update.",
+        "does": "Adds them, dimension by dimension.",
+        "leaves": "The residual stream with this layer's attention findings added.",
+        "why": "Adding instead of replacing means a layer only has to learn a correction, and "
+               "the original signal survives every layer.",
+        "next": "A second RMSNorm prepares a copy for the MLP.",
+        "tex": r"x' = x + u",
+        "vars": [["x", "residual stream entering the layer"], ["u", "attention block output"]],
+        "deeper": "The sum is not retained by this capture.",
+        "tensors": [], "tier": "conceptual",
+    },
+    {
+        "id": "mlp", "label": "MLP", "title": "Per-position processing",
+        "enters": "A normalized copy of the residual stream.",
+        "does": "Gated MLP: two projections to a wider space, one passed through an activation "
+                "and multiplied element-wise with the other, then projected back down.",
+        "leaves": "A second update vector with the hidden width.",
+        "why": "Attention moves information between positions; the MLP transforms what each "
+               "position now holds. Much of a model's stored knowledge is thought to live here.",
+        "next": "The update is added to the residual stream.",
+        "tex": r"\mathrm{MLP}(\hat x') = \big(\sigma(\hat x' W_g) \odot \hat x' W_u\big) W_d",
+        "vars": [["W_g, W_u, W_d", "gate, up and down projections (not stored)"],
+                 ["\\sigma", "activation function"]],
+        "deeper": "The MLP's interior and its output are not retained by this capture.",
+        "tensors": [], "tier": "conceptual",
+    },
+    {
+        "id": "layer_out", "label": "Layer out", "title": "The layer's result",
+        "enters": "The residual stream after attention, and the MLP's update.",
+        "does": "Adds them.",
+        "leaves": "The residual stream after this layer. It is the next layer's input.",
+        "why": "Each layer refines the same vector; the stack does the same job many times "
+               "with different learned weights.",
+        "next": "Decoder layer ℓ+1 repeats every step above.",
+        "tex": r"x^{(\ell+1)} = x' + \mathrm{MLP}(\mathrm{RMSNorm}(x'))",
+        "vars": [["\\ell", "layer index"]],
+        "deeper": "After the last layer, a final norm and the vocabulary projection turn the "
+                  "final position's vector into a score for every token.",
+        "tensors": ["layer_output"], "tier": "observed",
+    },
+]
