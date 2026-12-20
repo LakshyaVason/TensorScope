@@ -102,7 +102,7 @@
   .hit { fill: transparent; cursor: pointer; }
   .col.hover .hit { fill: var(--hover); opacity: 0.6; }
   .col.pinned .hit { fill: var(--pin-bg); }
-  .val { font: 500 10px var(--mono); fill: var(--fg-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .val { font: 500 11px var(--mono); fill: var(--fg-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
   .lab { font: 11px var(--mono); fill: var(--fg-2); text-anchor: middle; white-space: pre; }
   .lab.rot { text-anchor: end; }
   .col.pinned .lab, .col.hover .lab { fill: var(--fg-1); }

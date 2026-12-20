@@ -25,7 +25,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg-0); color: var(--fg-1); font-family: var(--sans); }
-select { background: var(--bg-1); color: var(--fg-1); border: 1px solid var(--line-2); border-radius: 4px; font: 12px var(--sans); padding: 2px 4px; }
-.derived { font: 10px var(--sans); color: var(--fg-3); border-bottom: 1px dotted var(--fg-3); cursor: help; }
+select { background: var(--bg-1); color: var(--fg-1); border: 1px solid var(--line-2); border-radius: 6px; font: 12px var(--sans); padding: 4px 8px; }
+.derived { font: 11px var(--sans); color: var(--fg-3); border-bottom: 1px dotted var(--fg-3); cursor: help; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+kbd { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; font: 11px/16px var(--mono); color: var(--fg-2); text-align: center; }
+button:focus-visible, [role='button']:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--fg-2); outline-offset: 2px; }

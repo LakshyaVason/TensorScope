@@ -169,24 +169,24 @@
             {/if}
           </header>{/if}
           {#if n === 'add_attn' && n !== focus}
-            <span class="plus">+</span>
+            <svg class="plus" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
           {:else if !tiny}
             {#key lv}
-              <div class="body" style:width="{t.w - 20}px" style:height="{t.h - HEADER - 14}px">
+              <div class="body" style:width="{t.w - 16}px" style:height="{t.h - HEADER - 12}px">
                 {#if n === 'embed' || n === 'norm' || n === 'layer_out'}
-                  <VecNode op={n} level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <VecNode op={n} level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else if n === 'qkv'}
-                  <QKVNode level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <QKVNode level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else if n === 'rope'}
-                  <RopeNode level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <RopeNode level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else if n === 'scores' || n === 'softmax'}
-                  <AttnNode op={n} level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <AttnNode op={n} level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else if n === 'weighted'}
-                  <WeightedNode level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <WeightedNode level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else if n === 'heads'}
-                  <HeadsNode level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <HeadsNode level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {:else}
-                  <ConceptNode op={n as 'add_attn' | 'mlp'} level={lv} w={t.w - 20} h={t.h - HEADER - 14} />
+                  <ConceptNode op={n as 'add_attn' | 'mlp'} level={lv} w={t.w - 16} h={t.h - HEADER - 12} />
                 {/if}
               </div>
             {/key}
@@ -199,47 +199,48 @@
 
 <style>
   .diagram { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .frame { position: absolute; border: 1px solid var(--line-1); border-radius: 6px; pointer-events: none; }
-  .frame span { position: absolute; bottom: 4px; left: 8px; font: 11px var(--mono); color: var(--fg-3); }
+  .frame { position: absolute; border: 1px solid var(--line-1); border-radius: 10px; pointer-events: none; }
   .edges { position: absolute; inset: 0; pointer-events: none; }
   .e { fill: none; stroke-width: 1.5; }
   .e.res { stroke: var(--res); stroke-width: 3; }
   .e.flow { stroke: var(--fg-3); }
   .e.q { stroke: var(--q); } .e.k { stroke: var(--k); } .e.v { stroke: var(--v); }
-  .spine { font: 10px var(--mono); fill: var(--fg-3); }
+  .spine { font: 11px var(--mono); fill: var(--fg-3); }
   .pt { fill: var(--fg-1); stroke: var(--bg-0); stroke-width: 1.5; }
-  .ptl { font: 600 11px var(--mono); fill: var(--fg-1); text-anchor: middle; paint-order: stroke; stroke: var(--bg-0); stroke-width: 3px; white-space: pre; }
+  .ptl { font: 500 11px var(--mono); fill: var(--fg-1); text-anchor: middle; paint-order: stroke; stroke: var(--bg-0); stroke-width: 3px; white-space: pre; }
   .pt.q { fill: var(--q); } .pt.k { fill: var(--k); } .pt.v { fill: var(--v); } .pt.res { fill: var(--res-hi); }
 
-  .node { position: absolute; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; cursor: pointer;
-          display: flex; flex-direction: column; box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s; }
+  .node { position: absolute; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; cursor: pointer;
+          display: flex; flex-direction: column; box-sizing: border-box; transition: border-color 0.15s; }
   .node:hover { border-color: var(--fg-3); }
   .node.focused { cursor: default; border-color: var(--fg-2); z-index: 2; }
   .node.concept { border-style: dashed; background: transparent; }
   .node.spine.concept, .node.add_attn { background: var(--bg-0); }
   .node.add_attn:not(.focused) { border-radius: 50%; border-style: solid; justify-content: center; }
-  .plus { margin: auto; font: 300 20px/1 var(--sans); color: var(--fg-1); }
-  .node.qkv:not(.focused), .node.rope:not(.focused), .node.weighted:not(.focused) { background: transparent; }
-  .node.lit { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+  .plus { margin: auto; width: 12px; height: 12px; fill: none; stroke: var(--fg-1); stroke-width: 1.5; }
+  /* these span whole lanes so their edges line up; unfocused they are labelled lanes, not empty boxes */
+  .node.qkv:not(.focused), .node.rope:not(.focused), .node.weighted:not(.focused) { background: transparent; border-color: transparent; }
+  .node.qkv:not(.focused):hover, .node.rope:not(.focused):hover, .node.weighted:not(.focused):hover { border-color: var(--line-2); }
+  .node.lit, .node.lit:hover { border-color: var(--sel); }
   .node.stack { background: transparent; border: none; cursor: default; }
-  header { display: flex; align-items: center; gap: 10px; height: 24px; padding: 0 8px; flex: none; min-width: 0; }
-  .lab { font: 600 11px var(--sans); color: var(--fg-1); white-space: nowrap; letter-spacing: 0.01em; }
-  .tiny header { justify-content: center; padding: 0 2px; }
+  header { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; flex: none; min-width: 0; }
+  .lab { font: 500 12px var(--sans); color: var(--fg-1); white-space: nowrap; }
+  .tiny header { justify-content: center; padding: 0 4px; }
   .tiny .lab { font-size: 10px; color: var(--fg-2); overflow: hidden; text-overflow: clip; }
   .compact .lab { color: var(--fg-2); }
   .title { font: 13px var(--sans); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lv { margin-left: auto; display: inline-flex; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; flex: none; }
-  .lv button { all: unset; cursor: pointer; padding: 1px 9px; font: 11px var(--sans); color: var(--fg-2); }
+  .lv { margin-left: auto; display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; flex: none; }
+  .lv button { all: unset; cursor: pointer; padding: 2px 8px; font: 11px var(--sans); color: var(--fg-2); }
   .lv button.on { background: var(--fg-1); color: var(--bg-0); }
   .lv button:hover:not(.on) { color: var(--fg-1); }
-  .body { padding: 4px 10px 10px; overflow: hidden; animation: fade 0.35s ease 0.18s both; }
+  .body { padding: 4px 8px 8px; overflow: hidden; animation: fade 0.24s ease-out 0.16s both; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   :global([data-motion='off']) .body { animation: none; }
 
   .stack { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; box-sizing: border-box; }
-  .sl { font: 10px var(--mono); color: var(--fg-3); }
+  .sl { font: 11px var(--mono); color: var(--fg-3); }
   .plates { flex: 1; display: flex; flex-direction: column; gap: 1px; width: 70%; max-width: 46px; }
-  .plate { all: unset; flex: 1; background: var(--line-1); border-radius: 1px; cursor: pointer; min-height: 2px; }
+  .plate { all: unset; flex: 1; background: var(--line-1); border-radius: 2px; cursor: pointer; min-height: 2px; }
   .plate:hover { background: var(--fg-3); }
   .plate.on { background: var(--sel); }
 </style>

@@ -35,13 +35,13 @@
 
 <style>
   .mini { height: 100%; display: flex; align-items: center; justify-content: center; font: 300 22px var(--sans); color: var(--fg-2); }
-  .mini small { font: 10px var(--sans); color: var(--fg-3); text-align: center; }
+  .mini small { font: 11px var(--sans); color: var(--fg-3); text-align: center; }
   .c { font: 12px/1.5 var(--sans); color: var(--fg-2); max-width: 560px; }
   .c p { margin: 0 0 8px; }
   .eq { font: 16px var(--serif) !important; color: var(--fg-1); }
   .none { color: var(--fg-3); border-left: 2px dashed var(--line-2); padding-left: 8px; }
   .pipe { display: flex; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--fg-1); margin-bottom: 8px; flex-wrap: wrap; }
-  .pipe > span:not(.ar), .split > span { border: 1px dashed var(--line-2); padding: 4px 8px; border-radius: 3px; }
+  .pipe > span:not(.ar), .split > span { border: 1px dashed var(--line-2); padding: 4px 8px; border-radius: 4px; }
   .split { display: flex; flex-direction: column; gap: 4px; }
   .ar { color: var(--fg-3); }
   .src { font-size: 11px; color: var(--fg-3); }

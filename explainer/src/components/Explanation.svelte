@@ -31,28 +31,28 @@
         <tr><td>{@html tex(sym)}</td><td>{meaning}</td></tr>
       {/each}
     </tbody></table>
-    <button class="more" onclick={() => (deeper = !deeper)} aria-expanded={deeper}>{deeper ? '−' : '+'} more</button>
+    <button class="more" onclick={() => (deeper = !deeper)} aria-expanded={deeper}>{deeper ? 'Hide the detail' : 'The detail behind this step'}</button>
     {#if deeper}<p class="deep">{op.deeper}</p>{/if}
     {#if tier}<p class="tier t-{op.tier}"><b>{op.tier === 'conceptual' && op.id === 'weighted' ? 'Observed inputs, conceptual result' : tier.label}.</b> {tier.text}</p>{/if}
   {/if}
 </aside>
 
 <style>
-  .panel { padding: 16px 18px 24px; overflow-y: auto; border-left: 1px solid var(--line-1); font: 13px/1.6 var(--sans); color: var(--fg-2); }
-  h2 { font: 600 15px/1.3 var(--sans); color: var(--fg-1); margin: 0 0 12px; }
-  p { margin: 0 0 10px; }
-  b { color: var(--fg-1); font-weight: 600; }
+  .panel { padding: 16px 20px 24px; overflow-y: auto; border-left: 1px solid var(--line-1); font: 13px/1.6 var(--sans); color: var(--fg-2); }
+  h2 { font: 500 16px/1.3 var(--sans); color: var(--fg-1); margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  b { color: var(--fg-1); font-weight: 500; }
   .muted { color: var(--fg-3); font-size: 12px; }
-  dl { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; margin: 0 0 14px; }
-  dt { font: 600 11px/1.9 var(--sans); color: var(--fg-3); }
+  dl { display: grid; grid-template-columns: 44px 1fr; gap: 8px 12px; margin: 0 0 16px; }
+  dt { font: 500 11px/1.9 var(--sans); color: var(--fg-3); }
   dd { margin: 0; }
-  .math { padding: 6px 0; color: var(--fg-1); overflow-x: auto; overflow-y: hidden; border-top: 1px solid var(--line-1); border-bottom: 1px solid var(--line-1); margin-bottom: 10px; }
-  .vars { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
-  .vars td { padding: 2px 10px 2px 0; vertical-align: top; }
+  .math { padding: 8px 0; color: var(--fg-1); overflow-x: auto; overflow-y: hidden; border-top: 1px solid var(--line-1); border-bottom: 1px solid var(--line-1); margin-bottom: 12px; }
+  .vars { border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+  .vars td { padding: 4px 12px 4px 0; vertical-align: top; }
   .vars td:first-child { color: var(--fg-1); white-space: nowrap; }
-  .more { all: unset; cursor: pointer; font: 12px var(--sans); color: var(--fg-2); }
+  .more { all: unset; cursor: pointer; font: 12px var(--sans); color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
   .more:hover { color: var(--fg-1); }
   .deep { margin-top: 8px; }
-  .tier { margin-top: 16px; font-size: 12px; color: var(--fg-3); border-left: 2px solid var(--line-2); padding-left: 10px; }
+  .tier { margin-top: 16px; font-size: 12px; color: var(--fg-3); border-left: 2px solid var(--line-2); padding-left: 12px; }
   .t-conceptual { border-left-style: dashed; }
 </style>

@@ -68,6 +68,6 @@
 <style>
   .vg { position: relative; line-height: 0; }
   canvas { display: block; cursor: crosshair; image-rendering: pixelated; }
-  .rl { position: absolute; left: 0; width: 28px; text-align: right; color: var(--fg-3); font: 500 10px/1 var(--mono); display: flex; align-items: center; justify-content: flex-end; }
+  .rl { position: absolute; left: 0; width: 28px; text-align: right; color: var(--fg-3); font: 500 11px/1 var(--mono); display: flex; align-items: center; justify-content: flex-end; }
   .rl.hl { color: var(--fg-1); }
 </style>

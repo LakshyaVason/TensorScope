@@ -94,7 +94,7 @@
   .kl { position: absolute; transform-origin: 0 100%; transform: rotate(-55deg); font: 11px var(--mono); color: var(--fg-3); white-space: pre; line-height: 1; }
   .ql { position: absolute; left: 0; display: flex; align-items: center; justify-content: flex-end; font: 11px var(--mono); color: var(--fg-3); white-space: pre; overflow: hidden; line-height: 1; }
   .kl.on, .ql.on { color: var(--fg-1); }
-  .axis-k, .axis-q { position: absolute; font: 10px var(--sans); color: var(--fg-3); line-height: 1; }
+  .axis-k, .axis-q { position: absolute; font: 11px var(--sans); color: var(--fg-3); line-height: 1; }
   .axis-k { top: 0; }
   .axis-q { left: 0; }
 </style>

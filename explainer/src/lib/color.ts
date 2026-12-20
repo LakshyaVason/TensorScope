@@ -5,9 +5,11 @@ const hex = (h: string): RGB => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2),
 const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * t)) as RGB;
 const css = (c: RGB) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
+// Amber (--sel) is the selection cursor only, so no data scale may approach it:
+// diverging is blue/rose, weights are a cool cyan "phosphor" ramp.
 const PAL = {
-  dark: { neg: hex('#4f9de8'), pos: hex('#ef8a3c'), mid: hex('#1d2026'), seq0: hex('#1d2026'), seq1: hex('#f2c14e') },
-  light: { neg: hex('#1f63b5'), pos: hex('#c2521a'), mid: hex('#f1f1ee'), seq0: hex('#f1f1ee'), seq1: hex('#8a4b00') },
+  dark: { neg: hex('#4f9de8'), pos: hex('#e0697d'), mid: hex('#1d2026'), seq0: hex('#1d2026'), seq1: hex('#8fd8ec') },
+  light: { neg: hex('#1f63b5'), pos: hex('#b8364d'), mid: hex('#f1f1ee'), seq0: hex('#f1f1ee'), seq1: hex('#0b6680') },
 };
 
 export function diverging(theme: 'dark' | 'light', v: number, range: number): string {

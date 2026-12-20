@@ -23,36 +23,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-import sys
-import types
-
 import numpy as np
 
-
-def _import_capture_core():
-    """Import TensorScope for its capture/persistence classes only.
-
-    shortcut: on main as of 2026-12-19 tensorscope_views imports LEARN_STAGE_INDEX, which
-    tensorscope_content no longer defines, so `import TensorScope` fails before reaching the
-    app.  The explainer needs none of the PyQt recap, so on that ImportError it stubs the two
-    UI modules and retries.  Remove once the PyQt views import cleanly again.
-    """
-    try:
-        import TensorScope
-        return TensorScope
-    except ImportError as exc:
-        print(f"note: PyQt recap modules do not import ({exc}); loading capture core without them")
-        views = types.ModuleType("tensorscope_views")
-        views.InternalsView = views.LessonView = views.RawView = object
-        ui = types.ModuleType("tensorscope_ui")
-        ui.ComputationRecap = type("ComputationRecap", (), {})
-        sys.modules.update(tensorscope_views=views, tensorscope_ui=ui)
-        import TensorScope
-        return TensorScope
-
-
-app = _import_capture_core()
-from tensorscope_content import EXPLAINER_OPERATIONS, EVIDENCE_KINDS  # noqa: E402
+import TensorScope as app
+from tensorscope_content import EXPLAINER_OPERATIONS, EVIDENCE_KINDS
 
 HOST = "127.0.0.1"
 DIST = Path(__file__).resolve().parent / "explainer" / "dist"
@@ -269,6 +243,8 @@ def make_handler(store: Store):
                 return self.json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
             except app.CaptureProtocolError as exc:
                 return self.json({"error": f"run refused by validation: {exc}"}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            except Exception as exc:  # e.g. a database moved mid-session: still answer in JSON
+                return self.json({"error": f"{type(exc).__name__}: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     return Handler
 

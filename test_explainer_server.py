@@ -100,6 +100,14 @@ class ServerTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             self.get(f"/api/runs/{run}/tensor?phase=prefill&layer=0&name=nope&sel=")
 
+    def test_static_files_stay_inside_dist(self):
+        import http.client  # raw request: urllib may normalise the ../ away before sending
+        for path in ("/../../README.md", "/../../TensorScope.py"):
+            conn = http.client.HTTPConnection(*self.server.server_address)
+            conn.request("GET", path)
+            self.assertEqual(conn.getresponse().status, 403, path)
+            conn.close()
+
     def test_operation_copy_is_consistent(self):
         ids = [o["id"] for o in EXPLAINER_OPERATIONS]
         self.assertEqual(len(ids), len(set(ids)), "duplicate operation id")

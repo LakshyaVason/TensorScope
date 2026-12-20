@@ -84,14 +84,14 @@
 
 <style>
   .heads { height: 100%; display: flex; align-items: center; justify-content: center; }
-  .heads.big { display: grid; grid-template-columns: auto 110px 1fr; align-items: start; gap: 10px; }
-  figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .heads.big { display: grid; grid-template-columns: auto 110px 1fr; align-items: start; gap: 12px; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
   figcaption { font: 11px var(--mono); color: var(--fg-2); max-width: 340px; }
   .map { position: relative; padding-left: 0; }
   .big .map { padding-left: 34px; }
-  .hl { position: absolute; left: 0; width: 30px; font: 10px var(--mono); color: var(--fg-1); display: flex; align-items: center; justify-content: flex-end; }
+  .hl { position: absolute; left: 0; width: 30px; font: 11px var(--mono); color: var(--fg-1); display: flex; align-items: center; justify-content: flex-end; }
   canvas { display: block; cursor: pointer; }
-  .merge { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 60px; text-align: center; }
+  .merge { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 60px; text-align: center; }
   .concat { font: 12px var(--serif); color: var(--fg-1); }
   .note { font: 11px var(--sans); color: var(--fg-3); }
 </style>

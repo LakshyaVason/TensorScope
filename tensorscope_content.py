@@ -229,6 +229,65 @@ TENSOR_EXPLANATIONS = {
 }
 
 
+# ── The default learning journey ─────────────────────────────────────────────────
+# Each stage answers a question a human actually asks, and says so.  The old journey
+# was organised around operations (normalize, project, rotate, softmax); a reader who
+# has never studied transformers met the math before the meaning.
+
+@dataclass(frozen=True)
+class LearnStage:
+    """One stage of the Understand journey; format fields come from learn_facts()."""
+
+    key: str
+    nav: str        # short label for the sidebar and pipeline chips
+    question: str   # the question this screen answers, shown as its heading
+    plain: str      # two or three sentences, no more -- the screens carry the weight
+
+
+LEARN_STAGES = [
+    LearnStage(
+        "overview", "Prompt & response",
+        "What did I ask, and what did the model answer?",
+        "This is one real run of {model}. The response was not written all at once: the "
+        "model produced {generated_count} tokens one at a time, each one chosen by a "
+        "fresh pass over everything written so far. TensorScope recorded that run as it "
+        "happened rather than reproducing it afterwards."
+    ),
+    LearnStage(
+        "tokens", "What it received",
+        "What did the model actually receive?",
+        "Not your sentence. A tokenizer splits text into vocabulary entries — whole words, "
+        "word fragments, punctuation, spaces — and the model only ever sees their ID "
+        "numbers. This prompt became {prompt_token_count} tokens. Select any one to see "
+        "what the model was handed in its place."
+    ),
+    LearnStage(
+        "context", "Building context",
+        "How does the model build context between tokens?",
+        "Each token starts as a vector that depends only on which token it is. Across "
+        "{layer_count} layers that vector is repeatedly updated by pulling in information "
+        "from other positions in the text, so by the end it reflects its context and not "
+        "just its own identity. The mechanism that does the pulling is attention."
+    ),
+    LearnStage(
+        "generation", "Choosing each token",
+        "How does it generate one token at a time, and why this token?",
+        "At every step the model scores the entire {vocab_size}-entry vocabulary and the "
+        "highest score wins. Click any token of the response to see the real scores that "
+        "chose it and what came second."
+    ),
+    LearnStage(
+        "limits", "What we can and cannot say",
+        "What can we observe inside the model, and what can we not conclude?",
+        "TensorScope shows exactly what this run computed. That is a strong claim about "
+        "values and a weak one about meaning: knowing every number a model produced is "
+        "not the same as knowing why it learned to produce them."
+    ),
+]
+
+LEARN_STAGE_INDEX = {stage.key: stage for stage in LEARN_STAGES}
+
+
 # ── The guided lesson ────────────────────────────────────────────────────────────
 # The default mode is a linear lesson: one card at a time, Back/Next, a stable
 # ribbon carrying the real prompt.  It replaces the old five-question Understand

@@ -66,8 +66,8 @@
   .one { display: flex; flex-direction: column; gap: 8px; }
   .flow { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 28px; align-items: start; position: relative; }
   .flow figure + figure::before { content: '→'; position: absolute; margin-left: -22px; margin-top: 40px; color: var(--fg-3); font-size: 16px; }
-  figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   figcaption, .cap { font: 11px var(--mono); color: var(--fg-2); margin: 0; }
-  .cap b { color: var(--fg-1); font-weight: 600; }
+  .cap b { color: var(--fg-1); font-weight: 500; }
   .note { color: var(--fg-3); }
 </style>

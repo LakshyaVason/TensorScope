@@ -45,11 +45,9 @@ capture_fixture.py    captures a prompt into explainer_runs.sqlite3 with the unc
   instantiating the model class on the **meta device** from the local HF cache, which
   allocates no weights and makes no network calls. If that fails, the UI says
   "architecture detail unavailable".
-- **Pre-existing breakage worked around:** on `main`, `tensorscope_views.py` imports
-  `LEARN_STAGE_INDEX`, which `tensorscope_content.py` no longer defines, so
-  `import TensorScope` (the GUI, `--self-test` and `verify_capture.py`) fails. The
-  explainer stubs the two PyQt recap modules only when that import fails (marked
-  `shortcut:` in `explainer_server.py`), and capture and persistence are used unchanged.
+- **Capture core:** the server imports `TensorScope` as-is; capture and persistence are
+  used unchanged. (The quizlet-mode `LESSON_*` copy has no `LessonView` yet, so the
+  Understand journey still runs `LearnView` over the restored `LEARN_STAGES`.)
 
 ## Selection state
 

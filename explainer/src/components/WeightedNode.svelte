@@ -64,13 +64,13 @@
 <style>
   .mini { display: flex; align-items: flex-end; justify-content: center; gap: 1px; height: 100%; }
   .mini span { width: 3px; border-radius: 1px 1px 0 0; }
-  .av { display: flex; flex-direction: column; gap: 10px; }
+  .av { display: flex; flex-direction: column; gap: 12px; }
   .rows { display: flex; flex-direction: column; }
-  .r { display: grid; grid-template-columns: 72px 26px 60px 48px 1fr; align-items: center; gap: 6px; height: var(--rh); cursor: pointer; }
+  .r { display: grid; grid-template-columns: 72px 26px 60px 48px 1fr; align-items: center; gap: 8px; height: var(--rh); cursor: pointer; }
   .r.hover, .r.pinned { background: var(--hover); }
   .r.pinned { box-shadow: inset 2px 0 var(--sel); }
   .tok { font: 11px var(--mono); color: var(--fg-1); white-space: pre; overflow: hidden; text-overflow: ellipsis; text-align: right; }
-  .pos { font: 10px var(--mono); color: var(--fg-3); }
+  .pos { font: 11px var(--mono); color: var(--fg-3); }
   .wbar { height: 6px; background: var(--bg-2); border-radius: 1px; overflow: hidden; }
   .wbar i { display: block; height: 100%; }
   .wv { font: 11px var(--mono); color: var(--fg-2); font-variant-numeric: tabular-nums; text-align: right; }

@@ -104,17 +104,17 @@
 
 <style>
   .attn { display: flex; flex-direction: column; gap: 8px; }
-  .eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font: 13px var(--serif); color: var(--fg-1); }
+  .eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font: 13px var(--serif); color: var(--fg-1); }
   .eq sub { font-size: 0.72em; }
-  .inst { font: 12px var(--mono); color: var(--fg-1); background: var(--pin-bg); padding: 1px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .inst { font: 12px var(--mono); color: var(--fg-1); background: var(--pin-bg); padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; }
   .toggle { display: inline-flex; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; }
   .toggle button { all: unset; cursor: pointer; padding: 2px 8px; font: 11px var(--sans); color: var(--fg-2); }
   .toggle button.on { background: var(--fg-1); color: var(--bg-0); }
-  .legend { margin: 0; font: 11px var(--sans); color: var(--fg-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legend { margin: 0; font: 11px var(--sans); color: var(--fg-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .sw.hatch { width: 12px; height: 10px; background: repeating-linear-gradient(45deg, var(--masked) 0 1.2px, transparent 1.2px 4px); border: 1px dashed var(--masked); }
   .sep { color: var(--line-2); }
   .attn.inspect { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
   .left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .matrix { border-left: 1px solid var(--line-1); padding-left: 16px; }
-  .mcap { margin: 0 0 6px; font: 11px var(--mono); color: var(--fg-2); }
+  .mcap { margin: 0 0 8px; font: 11px var(--mono); color: var(--fg-2); }
 </style>

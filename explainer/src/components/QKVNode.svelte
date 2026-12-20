@@ -61,12 +61,12 @@
 
 <style>
   .mini { display: flex; flex-direction: column; justify-content: space-around; height: 100%; }
-  .lane { display: flex; align-items: center; gap: 6px; }
-  .tag { font: 600 10px var(--mono); color: var(--c); width: 10px; }
-  .grids { display: flex; flex-direction: column; gap: 10px; }
+  .lane { display: flex; align-items: center; gap: 8px; }
+  .tag { font: 500 11px var(--mono); color: var(--c); width: 10px; }
+  .grids { display: flex; flex-direction: column; gap: 12px; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
   figcaption { font: 11px var(--mono); color: var(--fg-2); }
   figcaption b { color: var(--c); }
   .gqa { margin: 2px 0 0; font: 12px var(--sans); color: var(--fg-2); }
-  .gqa b { color: var(--fg-1); font-family: var(--mono); font-weight: 600; }
+  .gqa b { color: var(--fg-1); font-family: var(--mono); font-weight: 500; }
 </style>

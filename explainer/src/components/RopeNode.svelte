@@ -64,7 +64,7 @@
   .hdr { display: grid; grid-template-columns: 1fr 120px 1fr; font: 11px var(--mono); color: var(--fg-3); }
   .hdr .mid { text-align: center; white-space: nowrap; overflow: visible; justify-self: center; }
   .row { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; }
-  .arrow { text-align: center; font: 10px var(--mono); color: var(--c); position: relative; }
+  .arrow { text-align: center; font: 11px var(--mono); color: var(--c); position: relative; }
   .arrow::after { content: ''; display: block; height: 1.5px; background: var(--c); margin: 2px 8px 0; }
   .arrow.pass::after { background: none; border-top: 1.5px dashed var(--c); }
   .lab { margin: 0 0 8px; font: 11px var(--mono); color: var(--fg-2); }

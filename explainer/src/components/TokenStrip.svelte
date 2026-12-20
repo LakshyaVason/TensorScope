@@ -33,7 +33,7 @@
   </div>
   <div class="side">
     {#if sel.phase === 'prefill' && sel.pos !== T - 1}
-      <button class="jump" onclick={() => pick(T - 1)}>position {T - 1} chose “{visible(gen.text)}” ↩</button>
+      <button class="jump" onclick={() => pick(T - 1)}>position {T - 1} chose “{visible(gen.text)}”</button>
     {:else if sel.phase === 'prefill'}
       <span class="hint">position {T - 1}'s final vector chose “{visible(gen.text)}”</span>
     {:else}
@@ -43,14 +43,13 @@
 </div>
 
 <style>
-  .strip { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line-1); min-width: 0; }
-  .chips { display: flex; flex-wrap: wrap; align-items: stretch; gap: 3px; min-width: 0; flex: 1; }
-  .chip { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 6px 2px; border-radius: 4px;
-          border: 1px solid var(--line-1); background: var(--bg-1); flex: none; }
-  .chip:focus-visible { outline: 2px solid var(--sel); outline-offset: 1px; }
+  .strip { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-bottom: 1px solid var(--line-1); min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; min-width: 0; flex: 1; }
+  .chip { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 8px 2px; border-radius: 6px;
+          border: 1px solid var(--line-1); background: var(--bg-1); flex: none; transition: border-color 0.15s, background-color 0.15s; }
   .txt { font: 12px var(--mono); color: var(--fg-1); white-space: pre; }
-  .meta { font: 10px var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
-  .meta i { font-style: normal; margin: 0 2px; opacity: 0.6; }
+  .meta { font: 11px var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+  .meta i { font-style: normal; margin: 0 4px; opacity: 0.6; }
   .special .txt, .template .txt { color: var(--fg-3); }
   .special { border-style: dashed; }
   .user { border-color: var(--line-2); }
@@ -62,7 +61,7 @@
   .generated .txt { color: var(--gen); }
   .arrow { align-self: center; color: var(--fg-3); padding: 0 4px; }
   .side { flex: none; }
-  .jump { all: unset; cursor: pointer; font: 12px var(--sans); color: var(--fg-2); border: 1px solid var(--line-2); padding: 4px 9px; border-radius: 4px; }
+  .jump { all: unset; cursor: pointer; font: 12px var(--sans); color: var(--fg-2); border: 1px solid var(--line-2); padding: 4px 12px; border-radius: 6px; }
   .jump:hover { color: var(--fg-1); border-color: var(--fg-3); }
   .hint { font: 12px var(--sans); color: var(--fg-3); }
 </style>
