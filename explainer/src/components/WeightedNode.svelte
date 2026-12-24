@@ -15,7 +15,7 @@
   const abs = $derived(queryAbs(s));
   const hd = $derived(s.dims.head_dim);
   const big = $derived(level === 'focus' || level === 'inspect');
-  const wt = useSlice(() => spec('attention_weights', `0,${sel.head},${sel.pos},:`));
+  const wt = useSlice(() => (big ? spec('attention_weights', `0,${sel.head},${sel.pos},:`) : null));
   const vs = useSlice(() => (big ? spec('v_attended', `0,${sel.head},:,:`) : null));
   const labels = $derived(keyLabels(s));
   const keys = $derived(Array.from({ length: g.keyLen }, (_, j) => j).filter((j) => allowed(j, abs)));
@@ -27,15 +27,11 @@
 
 {#if !big}
   <div class="mini">
-    {#if wt.value}
-      {#each keys as j}
-        <span style:height="{2 + 26 * wt.value.data[j]}px" style:background="var(--v)" style:opacity={0.35 + 0.65 * (wt.value.data[j] / maxW)}></span>
-      {/each}
-    {/if}
+    <div class="nr" title="the weighted sum Σ a·v is not retained by this capture; open the block to see the captured weights and values">Σ a·v<br />not retained</div>
   </div>
 {:else}
   <div class="av">
-    <div class="rows" style:--rh="{rowH}px">
+    <div class="rows" class:dim={sel.hoverKey != null && keys.includes(sel.hoverKey)} style:--rh="{rowH}px">
       {#each keys as j}
         {@const a = wt.value?.data[j] ?? 0}
         <div class="r" class:pinned={sel.key === j} class:hover={sel.hoverKey === j}
@@ -62,19 +58,22 @@
 {/if}
 
 <style>
-  .mini { display: flex; align-items: flex-end; justify-content: center; gap: 1px; height: 100%; }
-  .mini span { width: 3px; border-radius: 1px 1px 0 0; }
+  .mini { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
+  .nr { border: 1px dashed var(--line-2); border-radius: var(--r-control); padding: 4px 0; font: var(--fs-11)/16px var(--sans); color: var(--fg-3); text-align: center; }
   .av { display: flex; flex-direction: column; gap: 12px; }
   .rows { display: flex; flex-direction: column; }
-  .r { display: grid; grid-template-columns: 72px 26px 60px 48px 1fr; align-items: center; gap: 8px; height: var(--rh); cursor: pointer; }
+  .r { display: grid; grid-template-columns: 72px 26px 60px 48px 1fr; align-items: center; gap: 8px; height: var(--rh); cursor: pointer; border-radius: var(--r-4); transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
   .r.hover, .r.pinned { background: var(--hover); }
+  /* hover: the row under the pointer stays full, the others step back */
+  .rows.dim .r:not(.hover):not(.pinned) { opacity: 0.4; }
   .r.pinned { box-shadow: inset 2px 0 var(--sel); }
-  .tok { font: 11px var(--mono); color: var(--fg-1); white-space: pre; overflow: hidden; text-overflow: ellipsis; text-align: right; }
-  .pos { font: 11px var(--mono); color: var(--fg-3); }
-  .wbar { height: 6px; background: var(--bg-2); border-radius: 1px; overflow: hidden; }
+  .tok { font: var(--fs-11) var(--mono); color: var(--fg-2); white-space: pre; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .pos { font: var(--fs-11) var(--mono); color: var(--fg-3); }
+  .wbar { height: 6px; background: var(--bg-2); overflow: hidden; border-radius: var(--r-full); }
   .wbar i { display: block; height: 100%; }
-  .wv { font: 11px var(--mono); color: var(--fg-2); font-variant-numeric: tabular-nums; text-align: right; }
+  .r.hover .tok, .r.hover .wv { color: var(--ink); }
+  .wv { font: 500 var(--fs-11) var(--mono); color: var(--fg-2); font-variant-numeric: tabular-nums; text-align: right; }
   .sum { display: grid; grid-template-columns: 212px 1fr; align-items: center; border-top: 1px solid var(--line-1); padding-top: 8px; }
-  .op { font: 13px var(--serif); color: var(--fg-1); text-align: right; padding-right: 12px; }
-  .ghost { height: 18px; border: 1.5px dashed var(--v); border-radius: 2px; font: 11px var(--sans); color: var(--fg-3); display: flex; align-items: center; padding: 0 8px; box-sizing: border-box; }
+  .op { font: 500 var(--fs-13)/20px var(--math); color: var(--fg-1); text-align: right; padding-right: 12px; }
+  .ghost { height: 24px; border: 1px dashed var(--line-2); border-radius: var(--r-control); font: var(--fs-12) var(--sans); color: var(--fg-3); display: flex; align-items: center; padding: 0 8px; box-sizing: border-box; }
 </style>

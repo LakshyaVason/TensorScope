@@ -9,7 +9,7 @@
 </script>
 
 {#if !big}
-  <div class="mini">{#if op === 'add_attn'}+{:else}<small>not retained<br />by this capture</small>{/if}</div>
+  <div class="mini">{#if op === 'add_attn'}+{:else}<small title="the MLP interior (gate, up, down projections) is not stored by this capture; its effect is inside layer_output">not retained<br />by this capture</small>{/if}</div>
 {:else if op === 'add_attn'}
   <div class="c">
     <p class="eq">x′ = x + u</p>
@@ -34,15 +34,16 @@
 {/if}
 
 <style>
-  .mini { height: 100%; display: flex; align-items: center; justify-content: center; font: 300 22px var(--sans); color: var(--fg-2); }
-  .mini small { font: 11px var(--sans); color: var(--fg-3); text-align: center; }
-  .c { font: 12px/1.5 var(--sans); color: var(--fg-2); max-width: 560px; }
+  .mini { height: 100%; display: flex; align-items: center; justify-content: center; font: 400 var(--fs-22) var(--sans); color: var(--fg-2); }
+  .mini small { font: var(--fs-11)/16px var(--sans); color: var(--fg-3); text-align: center; }
+  .c { font: var(--fs-13)/20px var(--sans); color: var(--fg-2); max-width: 560px; }
   .c p { margin: 0 0 8px; }
-  .eq { font: 16px var(--serif) !important; color: var(--fg-1); }
+  .eq { font: 500 var(--fs-16)/24px var(--math) !important; color: var(--ink); }
   .none { color: var(--fg-3); border-left: 2px dashed var(--line-2); padding-left: 8px; }
-  .pipe { display: flex; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--fg-1); margin-bottom: 8px; flex-wrap: wrap; }
-  .pipe > span:not(.ar), .split > span { border: 1px dashed var(--line-2); padding: 4px 8px; border-radius: 4px; }
+  .pipe { display: flex; align-items: center; gap: 8px; font: var(--fs-12)/16px var(--mono); color: var(--fg-1); margin-bottom: 8px; flex-wrap: wrap; }
+  .pipe > span:not(.ar), .split > span { border: 1px dashed var(--line-2); padding: 4px 8px; border-radius: var(--r-control); background: var(--card); transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .pipe > span:not(.ar):hover, .split > span:hover { border-color: var(--fg-3); background: var(--paper); }
   .split { display: flex; flex-direction: column; gap: 4px; }
   .ar { color: var(--fg-3); }
-  .src { font-size: 11px; color: var(--fg-3); }
+  .src { font-size: var(--fs-12); color: var(--fg-3); }
 </style>

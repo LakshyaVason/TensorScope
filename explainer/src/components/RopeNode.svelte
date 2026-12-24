@@ -36,9 +36,14 @@
 </script>
 
 {#if !big}
-  <div class="mini">
-    {#each [[qa, 'var(--q)'], [ka, 'var(--k)'], [va, 'var(--v)']] as [sl, col]}
-      <VectorGrid data={(sl as any).value?.data ?? null} cols={Math.min(hd, 64)} width={w} maxCell={2} accent={col as string} />
+  <!-- the column is ~40px wide at 1366, so the caption is split per lane rather than clipped -->
+  <div class="mini" title="q, k rotated by position · v unchanged (copied)">
+    {#each [['q', qa, 'var(--q)', `q_attended, query head h${sel.head}`], ['k', ka, 'var(--k)', `k_attended, kv head kv${kv} expanded for h${sel.head}`], ['v', va, 'var(--v)', `v_attended, kv head kv${kv}`]] as [lab, sl, col, note]}
+      {@const val = (sl as typeof qa).value}
+      <div class="lane" style:--c={col as string} title={note as string}>
+        <span class="dim"><b>{lab}</b> {val ? val.shape[val.shape.length - 1] : hd}</span>
+        <span class="eq">{lab === 'v' ? 'copy' : 'RoPE'}</span>
+      </div>
     {/each}
   </div>
 {:else}
@@ -52,22 +57,27 @@
         </div>
         <VectorGrid data={(att as any).value?.data ?? null} cols={hd / 4} width={colW} maxCell={cell} accent={col as string} onhover={(d) => hover((att as any).value, d, `${n}_attended, ${label}`)} />
       </div>
-      <p class="lab" style:--c={col}><b>{(n as string).toUpperCase()}</b> {label}{#if n === 'v' && vSame !== null} · {vSame ? 'bit-identical before and after' : 'differs'} <span class="derived">derived check</span>{/if}</p>
+      <p class="lab" style:--c={col}><b>{(n as string).toUpperCase()}</b> {label}{#if n === 'v' && vSame !== null}{' · '}{vSame ? 'bit-identical before and after' : 'differs'} <span class="derived">derived check</span>{/if}</p>
     {/each}
     <p class="foot">{hd} dims each, folded {hd / 4} per row. Key row is absolute position {abs}{sel.phase === 'generated' ? ' (the new token, appended to the cache)' : ''}.</p>
   </div>
 {/if}
 
 <style>
-  .mini { display: flex; flex-direction: column; justify-content: space-around; align-items: center; height: 100%; }
+  .mini { position: relative; display: flex; flex-direction: column; justify-content: space-around; height: 100%; }
+  .lane { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--c); }
+  .dim { font: var(--fs-11)/1 var(--mono); color: var(--fg-3); padding-left: 4px; }
+  .dim b { color: var(--c); font-weight: 500; }
+  .eq { font: var(--fs-11)/1.2 var(--sans); color: var(--fg-3); padding-left: 4px; white-space: nowrap; }
   .rope { display: flex; flex-direction: column; gap: 4px; }
-  .hdr { display: grid; grid-template-columns: 1fr 120px 1fr; font: 11px var(--mono); color: var(--fg-3); }
-  .hdr .mid { text-align: center; white-space: nowrap; overflow: visible; justify-self: center; }
+  .hdr { display: grid; grid-template-columns: 1fr 120px 1fr; font: 500 var(--fs-12)/16px var(--sans); color: var(--fg-3); }
+  .hdr { align-items: end; column-gap: 8px; }
+  .hdr .mid { text-align: center; font-size: var(--fs-11); line-height: 14px; }
   .row { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; }
-  .arrow { text-align: center; font: 11px var(--mono); color: var(--c); position: relative; }
+  .arrow { text-align: center; font: 500 var(--fs-12)/16px var(--sans); color: var(--c); position: relative; }
   .arrow::after { content: ''; display: block; height: 1.5px; background: var(--c); margin: 2px 8px 0; }
   .arrow.pass::after { background: none; border-top: 1.5px dashed var(--c); }
-  .lab { margin: 0 0 8px; font: 11px var(--mono); color: var(--fg-2); }
-  .lab b { color: var(--c); }
-  .foot { margin: 0; font: 11px var(--sans); color: var(--fg-3); }
+  .lab { margin: 0 0 8px; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
+  .lab b { color: var(--c); font-weight: 600; }
+  .foot { margin: 0; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
 </style>

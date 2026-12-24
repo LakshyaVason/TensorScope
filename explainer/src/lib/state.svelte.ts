@@ -18,10 +18,14 @@ export const sel = $state({
 });
 
 export const ui = $state({
-  theme: 'dark' as 'dark' | 'light',
+  theme: 'light' as 'dark' | 'light',
   motion: true,
   playing: false,
   speed: 1,
+  // Arrival screen: once per browser session, always with ?intro=1, never with ?intro=0.
+  intro: typeof location === 'undefined' ? false
+    : new URLSearchParams(location.search).get('intro') === '1'
+      || (new URLSearchParams(location.search).get('intro') !== '0' && !sessionStorage.getItem('ts-intro-seen') && !localStorage.getItem('ts-intro-off')),
 });
 
 export const data = $state({ summary: null as Summary | null, content: null as Content | null, error: '' });
@@ -48,7 +52,7 @@ export function tokenAt(s: Summary, abs: number) {
 }
 
 export function visible(text: string | null): string {
-  if (text == null) return '?';
+  if (text == null) return '…'; // tokenizer unavailable: callers that know the id show #id
   if (text === '') return '∅';
   const t = text.replace(/\r?\n/g, '⏎').replace(/\t/g, '⇥');
   return t.trim() ? t.replace(/^ /, '·') : t.replace(/ /g, '·');

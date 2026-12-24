@@ -131,7 +131,26 @@ gate would prove that on every run.
 - Guided playback with particles of the real widths along the real edges, through every
   layer. Speed control, motion toggle and `prefers-reduced-motion` are supported.
 - Keyboard: ← → operation, ↑ ↓ layer, [ ] head, I inspect, Esc back or unpin, Space play.
-- Dark (default) and light themes.
+- Light (default) and dark themes.
+
+## v3 look (Dec 2026)
+
+- Styling follows Figma's Simple Design System (github.com/figma/sds), ported to Svelte:
+  its `--sds-*` tokens live in `src/app.css`, its component CSS became the primitives in
+  `src/components/ui/` (Button, IconButton, Select, Slider, Switch, Tabs, Popover,
+  Tooltip), and its Feather icons are in `src/lib/icons.ts`. The app's short tokens
+  (`--card`, `--ink`, `--fg-*`, `--line-*`, `--sel` …) are aliases onto SDS.
+- Inter and Roboto Mono are bundled in `public/fonts/` (OFL), so nothing loads from the
+  network.
+- Interaction: a cursor spotlight on the diagram, hovered blocks lift and their edges
+  flow, edge hover shows the shape, chart bars highlight under the pointer, token chips
+  show the captured attention weight from the selected query while Scores/Softmax is open.
+- Intro screen (`components/Landing.svelte`, geometry in `lib/landing.ts`): the run's
+  tokens with arcs from captured `attention_weights` rows (head 0), stepping through the
+  layers; arc strength is scaled to the largest weight on another token, and the caption
+  says so. Shown once per session, `?intro=1|0` overrides, Skip intro persists.
+- Every animation stops under `prefers-reduced-motion` or the Motion switch
+  (`[data-motion=off]` on `<html>`).
 
 ## Limitations (B1)
 
@@ -141,4 +160,6 @@ gate would prove that on every run.
   kept and the hover readout gives the exact source cell, but there is no zoom or pan yet.
 - The layout's frame snaps instead of tweening during transitions.
 - The first request after the server starts takes a few seconds, because it imports
-  torch for the meta-device architecture probe.
+  torch for the meta-device architecture probe. The probe runs under a lock: concurrent
+  first requests once raced the `transformers` import, and the cached failure left every
+  token without its text until the server restarted.

@@ -5,7 +5,7 @@
   import { useSlice } from '../lib/use.svelte';
   import { data, geometry, queryAbs, readout, sel, ui } from '../lib/state.svelte';
   import { keyLabels, queryLabels, spec } from '../lib/view';
-  import { allowed, f32, isMaskedScore } from '../lib/math';
+  import { allowed, f32, isMaskedScore, short } from '../lib/math';
 
   let { op, level, w, h }: { op: 'scores' | 'softmax'; level: string; w: number; h: number } = $props();
   const s = $derived(data.summary!);
@@ -47,13 +47,30 @@
   const inspect = $derived(level === 'inspect');
   const side = $derived(inspect ? Math.min(h - 30, w * 0.5) : 0);
   const rowW = $derived(inspect ? w - side - 24 : w);
-  const rowH = $derived(inspect ? Math.min(h - 120, 320) : h - 96);
+  const rowH = $derived(inspect ? Math.min(h - 170, 320) : h - 128);
   const focusKey = $derived(sel.hoverKey ?? pinned);
+  // argmax over the allowed keys of the captured row: picked by TensorScope (derived), value is the model's
+  let ph = $state(0);
+  const peak = $derived.by(() => {
+    const row = op === 'softmax' ? wt.value?.data : sc.value?.data;
+    if (!row || row.length !== labels.length) return null;
+    let j = -1;
+    for (let k = 0; k < row.length; k++) if (allowed(k, abs) && (j < 0 || row[k] > row[j])) j = k;
+    return j < 0 ? null : { j, v: row[j] };
+  });
 </script>
 
 {#if !big}
-  <AttentionRow scores={sc.value?.data ?? null} weights={op === 'softmax' ? (wt.value?.data ?? null) : null} absQ={abs} labels={labels}
-    width={w} height={h} mode={op === 'softmax' ? 'weights' : 'scores'} compact />
+  <div class="ov">
+    <div class="plot" bind:clientHeight={ph}>
+    <AttentionRow scores={sc.value?.data ?? null} weights={op === 'softmax' ? (wt.value?.data ?? null) : null} absQ={abs} labels={labels}
+      width={w} height={Math.max(10, ph)} mode={op === 'softmax' ? 'weights' : 'scores'} compact pinned={sel.key} peak={peak?.j ?? null}
+      hover={sel.hoverKey} onhover={(j) => show(abs, j, sc.value?.data ?? null, wt.value?.data ?? null)} />
+    </div>
+    {#if peak}
+      <p class="peak"><span class="derived" title="largest allowed {op === 'softmax' ? 'weight' : 'score'} in this captured row; the pick is TensorScope's (derived), the value is the model's">max</span> {#key peak.v}<b class="xf">{short(peak.v, 2)}</b>{/key}<br />{#key peak.j}<span class="tk xf">→ {labels[peak.j]}</span>{/key}</p>
+    {/if}
+  </div>
 {:else}
   <div class="attn" class:inspect>
    <div class="left">
@@ -103,18 +120,28 @@
 {/if}
 
 <style>
+  .ov { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+  .plot { flex: 1 1 0; min-height: 0; }
+  .peak { margin: 0; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
+  .peak .tk { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: var(--fs-11); }
+  .peak b { font: 500 var(--fs-13)/16px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* a new captured value fades in; nothing in between is ever drawn */
+  .xf { animation: xf var(--dur-slow) var(--ease); }
+  @keyframes xf { from { opacity: 0; } }
   .attn { display: flex; flex-direction: column; gap: 8px; }
-  .eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font: 13px var(--serif); color: var(--fg-1); }
+  .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font: 500 var(--fs-13)/20px var(--math); color: var(--fg-1); }
   .eq sub { font-size: 0.72em; }
-  .inst { font: 12px var(--mono); color: var(--fg-1); background: var(--pin-bg); padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; }
-  .toggle { display: inline-flex; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; }
-  .toggle button { all: unset; cursor: pointer; padding: 2px 8px; font: 11px var(--sans); color: var(--fg-2); }
-  .toggle button.on { background: var(--fg-1); color: var(--bg-0); }
-  .legend { margin: 0; font: 11px var(--sans); color: var(--fg-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .sw.hatch { width: 12px; height: 10px; background: repeating-linear-gradient(45deg, var(--masked) 0 1.2px, transparent 1.2px 4px); border: 1px dashed var(--masked); }
+  .inst { font: 500 var(--fs-12)/20px var(--mono); color: var(--fg-1); background: var(--pin-bg); padding: 2px 8px; border-radius: var(--r-control); font-variant-numeric: tabular-nums; }
+  .toggle { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg-2); border-radius: var(--r-control); }
+  .toggle button { all: unset; cursor: pointer; padding: 2px 12px; border-radius: 6px; font: 500 var(--fs-12)/20px var(--sans); color: var(--fg-2); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .toggle button:hover { color: var(--ink); }
+  .toggle button:focus-visible { box-shadow: var(--focus-ring); }
+  .toggle button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-1); }
+  .legend { margin: 0; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sw.hatch { width: 12px; height: 12px; border-radius: 2px; background: repeating-linear-gradient(45deg, var(--masked) 0 1px, transparent 1px 4px); border: 1px solid var(--masked); }
   .sep { color: var(--line-2); }
   .attn.inspect { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
   .left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .matrix { border-left: 1px solid var(--line-1); padding-left: 16px; }
-  .mcap { margin: 0 0 8px; font: 11px var(--mono); color: var(--fg-2); }
+  .mcap { margin: 0 0 8px; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
 </style>

@@ -155,13 +155,24 @@ prompt length.
 ```
 
 By default it serves every run in `tensorscope_runs.sqlite3` and `explainer_runs.sqlite3`.
+
+The first visit opens on an intro screen. Its moving background is the run's own tokens,
+with arcs drawn from the captured attention weights as they change across the layers.
+Hover a token to see where it attends, click one to start there, or press `Enter` or
+**Open the figure**. It shows once per browser session; **Skip intro** turns it off for
+good, and `?intro=1` (or `?intro=0`) in the URL forces it on (or off). `?theme=dark`
+opens the dark theme.
+
 Pick a run from the header, then a token position from the strip under it. The diagram is
 one decoder layer, with the residual stream along the bottom:
 
 - **Click a block** to focus it; switch between *overview*, *focus* and *inspect* in its
   header. Inspect shows the captured numbers, and hovering any cell shows its exact stored
   value.
-- **Play** sends the selected token through the layer, then the next.
+- **Hover** a block to see its inputs and outputs light up, an edge to read its tensor
+  shape, or a bar to read its exact value.
+- **Play** sends the selected token through the layer, then the next. The **Motion**
+  switch turns animation off (so does the system's reduced-motion setting).
 - **Keys:** `←` `→` operation, `↑` `↓` layer, `[` `]` head, `I` inspect, `Esc` back,
   `Space` play/pause.
 
@@ -224,7 +235,7 @@ The other test suites need no GPU and only read your saved runs:
 .\.venv\Scripts\python.exe TensorScope.py --self-test     # persistence + display helpers, seconds
 .\.venv\Scripts\python.exe test_recap.py                   # builds every recap view over every saved run, ~2 min
 .\.venv\Scripts\python.exe test_explainer_server.py        # served slices are bit-exact; databases unchanged
-npm --prefix explainer test                                # explainer index and number helpers
+npm --prefix explainer test                                # explainer index, number, layout and intro helpers
 ```
 
 ## What gets captured

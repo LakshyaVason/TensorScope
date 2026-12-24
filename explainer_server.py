@@ -61,8 +61,18 @@ def parse_selector(text: str, ndim: int) -> tuple:
     return tuple(index)
 
 
-@functools.lru_cache(maxsize=4)
+_ARCH_LOCK = threading.Lock()
+
+
 def architecture(model_id: str) -> dict:
+    # Concurrent first requests importing transformers at once can see a half-initialised
+    # module (ImportError), and lru_cache would then keep that failure for the server's life.
+    with _ARCH_LOCK:
+        return _architecture(model_id)
+
+
+@functools.lru_cache(maxsize=4)
+def _architecture(model_id: str) -> dict:
     """Module structure of the model class, read on the meta device from the local cache.
 
     Arrays reveal widths but not whether QK-norm exists or what the MLP is made of.  This

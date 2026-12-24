@@ -34,10 +34,11 @@
 
 {#if !big}
   <div class="mini">
-    {#each [['Q', q, 'var(--q)', D.heads], ['K', k, 'var(--k)', D.kv_heads], ['V', v, 'var(--v)', D.kv_heads]] as [lab, sl, col, rows]}
+    {#each [['q', q, 'var(--q)'], ['k', k, 'var(--k)'], ['v', v, 'var(--v)']] as [lab, sl, col]}
+      {@const val = (sl as typeof q).value}
       <div class="lane" style:--c={col}>
-        <span class="tag">{lab}</span>
-        <VectorGrid data={(sl as any).value?.data ?? null} cols={D.head_dim} width={w - 16} maxCell={Math.min(3, (h / 3 - 10) / (rows as number))} accent={col as string} />
+        <span class="dim"><b>{lab}</b> {val ? val.shape[val.shape.length - 1] : (lab === 'q' ? D.q_width : D.kv_width)}</span>
+        <span class="eq">W<sub>{lab}</sub>x</span>
       </div>
     {/each}
   </div>
@@ -61,12 +62,14 @@
 
 <style>
   .mini { display: flex; flex-direction: column; justify-content: space-around; height: 100%; }
-  .lane { display: flex; align-items: center; gap: 8px; }
-  .tag { font: 500 11px var(--mono); color: var(--c); width: 10px; }
+  .lane { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--c); border-radius: 1px; }
+  .dim { font: var(--fs-11)/1 var(--mono); color: var(--fg-3); padding-left: 4px; }
+  .dim b { color: var(--c); font-weight: 500; }
+  .eq { padding-left: 4px; font: 500 var(--fs-12)/1 var(--math); color: var(--fg-1); }
   .grids { display: flex; flex-direction: column; gap: 12px; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-  figcaption { font: 11px var(--mono); color: var(--fg-2); }
-  figcaption b { color: var(--c); }
-  .gqa { margin: 2px 0 0; font: 12px var(--sans); color: var(--fg-2); }
+  figcaption { font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
+  figcaption b { color: var(--c); font-weight: 600; }
+  .gqa { margin: 4px 0 0; font: var(--fs-13)/20px var(--sans); color: var(--fg-2); }
   .gqa b { color: var(--fg-1); font-family: var(--mono); font-weight: 500; }
 </style>

@@ -10,11 +10,11 @@
 
   let {
     scores: rawScores, weights: rawWeights, absQ, labels, width, height, mode = 'weights', pinned = null, hover = null,
-    vColor = null, onhover = undefined, onpin = undefined, compact = false,
+    vColor = null, onhover = undefined, onpin = undefined, compact = false, peak = null,
   }: {
     scores: Float32Array | null; weights: Float32Array | null; absQ: number; labels: string[];
     width: number; height: number; mode?: 'scores' | 'weights'; pinned?: number | null; hover?: number | null;
-    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; compact?: boolean;
+    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; compact?: boolean; peak?: number | null;
   } = $props();
 
   const t = new Tween(0, { duration: 900, easing: cubicInOut });
@@ -63,9 +63,13 @@
   }
   const zeroY = $derived(scores ? valueH + plotH * (1 - (0 - sRange[0]) / (sRange[1] - sRange[0])) : valueH + plotH);
   const pid = `hatch${Math.random().toString(36).slice(2, 7)}`;
+  // the bar under the pointer (own) or the one hovered elsewhere (prop); others dim
+  let own = $state<number | null>(null);
+  const hl = $derived(own ?? hover);
+  function enter(j: number | null) { own = j; onhover?.(j); }
 </script>
 
-<svg {width} {height} class="ar" role="img" aria-label="attention row" onmouseleave={() => onhover?.(null)}>
+<svg {width} {height} class="ar" class:dim={hl != null} role="img" aria-label="attention row" onmouseleave={() => enter(null)}>
   <defs>
     <pattern id={pid} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="5" class="hatch" />
@@ -74,17 +78,24 @@
   <line class="axis" x1="0" x2={width} y1={t.current > 0.5 ? valueH + plotH : zeroY} y2={t.current > 0.5 ? valueH + plotH : zeroY} />
   {#each labels as lab, j}
     {@const x = j * colW}
-    <g class="col" class:pinned={pinned === j} class:hover={hover === j}
-       onmouseenter={() => onhover?.(j)} onclick={() => onpin?.(j)} role="button" tabindex="-1" onkeydown={() => {}}>
+    <g class="col" class:pinned={pinned === j} class:hover={hl === j}
+       onmouseenter={() => enter(j)} onclick={() => onpin?.(j)} role="button" tabindex="-1" onkeydown={() => {}}>
       <rect class="hit" {x} y="0" width={colW} height={height} />
       {#if ok[j]}
         {@const [y, h] = bar(j)}
-        <rect x={x + Math.max(0.5, colW * 0.14)} {y} width={Math.max(1, colW * 0.72)} height={Math.max(h, 0.75)} fill={fill(j)} />
+        {#if compact}
+          <!-- overview: thin printed bars; the peak in ink, the pinned key in amber -->
+          <rect class="thin" class:peak={peak === j} x={x + colW * 0.3} {y} width={Math.max(1, colW * 0.4)} height={Math.max(h, 0.75)} />
+        {:else}
+          <rect class="bar" x={x + Math.max(0.5, colW * 0.22)} {y} width={Math.max(1, colW * 0.56)} height={Math.max(h, 0.75)} fill={fill(j)} />
+        {/if}
         {#if !compact && colW >= 30}
           <text class="val" x={x + colW / 2} y={valueH - 3}>{short(t.current > 0.5 && weights ? weights[j] : scores ? scores[j] : 0, colW > 44 ? 3 : 2)}</text>
         {/if}
+      {:else if compact}
+        <rect class="masked" x={x + colW * 0.3} y={(t.current > 0.5 ? valueH + plotH : zeroY) - 6} width={Math.max(1, colW * 0.4)} height="6" fill="url(#{pid})" />
       {:else}
-        <rect class="masked" x={x + colW * 0.14} y={valueH} width={colW * 0.72} height={plotH} fill="url(#{pid})" />
+        <rect class="masked" x={x + colW * 0.22} y={valueH} width={colW * 0.56} height={plotH} fill="url(#{pid})" />
       {/if}
       {#if !compact}
         <text class="lab" class:rot={n > 14} x={x + colW / 2} y={valueH + plotH + 13}
@@ -97,13 +108,24 @@
 <style>
   .ar { display: block; overflow: visible; }
   .axis { stroke: var(--line-2); stroke-width: 1; }
-  .hatch { stroke: var(--masked); stroke-width: 1.4; }
+  .hatch { stroke: var(--masked); stroke-width: 1; }
   .masked { stroke: var(--masked); stroke-width: 0.6; stroke-dasharray: 2 2; }
-  .hit { fill: transparent; cursor: pointer; }
-  .col.hover .hit { fill: var(--hover); opacity: 0.6; }
+  .hit { fill: transparent; cursor: pointer; transition: fill var(--dur-fast) var(--ease); }
+  .col.hover .hit { fill: var(--hover); }
   .col.pinned .hit { fill: var(--pin-bg); }
-  .val { font: 500 11px var(--mono); fill: var(--fg-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .lab { font: 11px var(--mono); fill: var(--fg-2); text-anchor: middle; white-space: pre; }
+  .thin, .bar, .masked, .val { transition: opacity var(--dur-fast) var(--ease), fill var(--dur-fast) var(--ease); }
+  .thin { fill: var(--fg-3); }
+  .thin.peak { fill: var(--ink); }
+  .col.hover .thin { fill: var(--ink); }
+  .col.pinned .thin { fill: var(--sel); }
+  /* hover: the bar under the pointer stays full, the rest step back */
+  .ar.dim .col:not(.hover):not(.pinned) .thin,
+  .ar.dim .col:not(.hover):not(.pinned) .bar,
+  .ar.dim .col:not(.hover):not(.pinned) .masked,
+  .ar.dim .col:not(.hover):not(.pinned) .val { opacity: 0.4; }
+  .val { font: 500 var(--fs-11) var(--mono); fill: var(--fg-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .col.hover .val { fill: var(--ink); }
+  .lab { font: var(--fs-11) var(--mono); fill: var(--fg-3); text-anchor: middle; white-space: pre; transition: fill var(--dur-fast) var(--ease); }
   .lab.rot { text-anchor: end; }
-  .col.pinned .lab, .col.hover .lab { fill: var(--fg-1); }
+  .col.pinned .lab, .col.hover .lab { fill: var(--ink); }
 </style>

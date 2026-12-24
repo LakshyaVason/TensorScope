@@ -296,7 +296,9 @@ core only and must stay **read-only**:
 - Model structure (QK-norm, norm/MLP classes) comes from `architecture()`, which
   instantiates the model class on the **meta device** from the local HF cache with
   `local_files_only=True`; it never downloads or allocates weights, and reports
-  "unavailable" instead of guessing.
+  "unavailable" instead of guessing. It runs under `_ARCH_LOCK`: without it, concurrent
+  first requests raced the `transformers` import and `lru_cache` kept the failure, so
+  every token lost its text until a restart.
 
 The web app (`explainer/src`):
 
@@ -306,9 +308,19 @@ lib/state.svelte.ts the single selection (run, phase, position, layer, head, op,
 lib/layout.ts       fisheye layout of the 12-node layer diagram
 lib/math.ts         index helpers + exact float32 formatting (f32), tested
 lib/color.ts        the data colour scales
-components/         Diagram (the graph + playback) and one component per node
+lib/landing.ts      intro-screen geometry (tested)
+lib/icons.ts        Feather icon paths from Figma's Simple Design System
+components/         Diagram (the graph + playback), one component per node, Landing (intro)
+components/ui/      SDS primitives ported to Svelte (Button, Select, Slider, Switch, …)
 ```
 
+- The look is Figma's Simple Design System: `app.css` holds the `--sds-*` tokens, and the
+  short tokens components use (`--card`, `--ink`, `--fg-*`, `--sel` …) are aliases onto
+  them. Change the alias, not every component. Inter and Roboto Mono ship in
+  `public/fonts/`. Every animation must stop under `[data-motion=off]` and
+  `prefers-reduced-motion`.
+- The intro screen draws arcs from captured `attention_weights` rows only; its caption
+  states the scaling. Keep it that way: it is the first thing a reader sees.
 - Colour rule: amber (`--sel`) means **your selection only**: the chosen token, layer,
   pinned row/key and play highlight. Data scales must never approach it. Values use
   blue/rose diverging, attention weights a cyan sequential ramp (`lib/color.ts`).

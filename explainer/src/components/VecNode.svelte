@@ -32,7 +32,11 @@
 </script>
 
 {#if !big}
-  <div class="mini"><VectorGrid data={out.value?.data ?? null} cols={foldCols(d, w, h - 4, 1)} width={w} maxCell={6} /></div>
+  <div class="mini">
+    <span class="dim">{out.value ? out.value.shape[out.value.shape.length - 1] : d}</span>
+    <span class="eq">{#if op === 'embed'}E[token]{:else if op === 'norm'}g · x / rms(x){:else}x + attn + mlp{/if}</span>
+    {#if out.value && h >= 64}{@const v = short(rms(out.value.data))}<span class="dim">rms {#key v}<span class="derived xf" title="computed by TensorScope for display">{v}</span>{/key}</span>{/if}
+  </div>
 {:else if op === 'embed'}
   <div class="one">
     <p class="cap">Row <b>{sel.phase === "prefill" ? s.prompt_tokens[sel.pos].id : s.generated_tokens[0].id}</b> of the embedding table · {d} numbers · folded {cols} per row for display</p>
@@ -62,12 +66,22 @@
 {/if}
 
 <style>
-  .mini { display: flex; justify-content: center; align-items: center; height: 100%; }
+  .mini { display: flex; flex-direction: column; justify-content: safe center; gap: 4px; overflow: hidden; height: 100%; }
+  /* lines that do not fit wrap into a second full-width column, which overflow hides whole */
+  .mini { flex-wrap: wrap; align-content: flex-start; }
+  .mini > * { width: 100%; }
+  .mini .derived { font: 500 var(--fs-12)/1 var(--mono); color: var(--fg-1); font-variant-numeric: tabular-nums; }
+  .dim { font: var(--fs-11)/1 var(--mono); color: var(--fg-3); }
+  .eq { font: 500 var(--fs-12)/14px var(--math); color: var(--fg-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; order: -1; } /* the formula survives clipping first */
+  .xf { animation: xf var(--dur-slow) var(--ease); }
+  @keyframes xf { from { opacity: 0; } }
+
   .one { display: flex; flex-direction: column; gap: 8px; }
   .flow { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 28px; align-items: start; position: relative; }
-  .flow figure + figure::before { content: '→'; position: absolute; margin-left: -22px; margin-top: 40px; color: var(--fg-3); font-size: 16px; }
+  .flow figure + figure::before { content: '→'; position: absolute; margin-left: -22px; margin-top: 40px; color: var(--fg-3); font: var(--fs-16)/1 var(--sans); }
   figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  figcaption, .cap { font: 11px var(--mono); color: var(--fg-2); margin: 0; }
-  .cap b { color: var(--fg-1); font-weight: 500; }
+  figcaption, .cap { font: var(--fs-12)/16px var(--sans); color: var(--fg-3); margin: 0; }
+  .cap b { font: 500 var(--fs-13)/16px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .note { color: var(--fg-3); }
 </style>

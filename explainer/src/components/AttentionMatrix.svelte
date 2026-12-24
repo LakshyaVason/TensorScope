@@ -19,11 +19,14 @@
   const showLabels = $derived(size.w > 240);
   const left = $derived(showLabels ? 86 : 0);
   const top = $derived(showLabels ? 58 : 0);
-  const cell = $derived(Math.max(1, Math.min(24, (size.w - left) / keyLen, (size.h - top) / queryLen)));
+  const cell = $derived(Math.max(1, Math.floor(Math.min(24, (size.w - left) / keyLen, (size.h - top) / queryLen))));
   const rowsIdx = $derived(sampleIndices(queryLen, Math.max(1, Math.floor((size.h - top) / Math.max(cell, 2)))));
   const colsIdx = $derived(sampleIndices(keyLen, Math.max(1, Math.floor((size.w - left) / Math.max(cell, 2)))));
   const range = $derived(values && mode === 'scores' ? absRange(values.filter((v) => !isMaskedScore(v))) : 1);
   let hov = $state<{ r: number; c: number } | null>(null);
+  // last hovered cell keeps the overlays placed while they fade out
+  let last = $state({ r: 0, c: 0 });
+  $effect(() => { if (hov) last = hov; });
 
   $effect(() => {
     if (!canvas || !values) return;
@@ -56,7 +59,6 @@
     if (selR >= 0) g.strokeRect(0.75, selR * cell + 0.75, w - 1.5, cell - 1.5);
     const pinC = pinKey == null ? -1 : colsIdx.indexOf(pinKey);
     if (selR >= 0 && pinC >= 0) { g.strokeStyle = cs.getPropertyValue('--fg-1'); g.lineWidth = 2; g.strokeRect(pinC * cell + 1, selR * cell + 1, cell - 2, cell - 2); }
-    if (hov) { g.strokeStyle = cs.getPropertyValue('--fg-1'); g.lineWidth = 1; g.strokeRect(hov.c * cell + 0.5, hov.r * cell + 0.5, cell - 1, cell - 1); }
   });
 
   function at(e: MouseEvent) {
@@ -86,15 +88,24 @@
     <span class="axis-q" style:top="{top - 14}px">query i ↓</span>
   {/if}
   <canvas bind:this={canvas} onmousemove={move} onmouseleave={() => { hov = null; onhover?.(null); }} onclick={click}></canvas>
+  <!-- hover overlays: row band, column band, cell outline; only opacity animates -->
+  <span class="band" class:on={hov} style:left="{left}px" style:top="{top + last.r * cell}px" style:width="{colsIdx.length * cell}px" style:height="{cell}px"></span>
+  <span class="band" class:on={hov} style:left="{left + last.c * cell}px" style:top="{top}px" style:width="{cell}px" style:height="{rowsIdx.length * cell}px"></span>
+  <span class="cellbox" class:on={hov} style:left="{left + last.c * cell}px" style:top="{top + last.r * cell}px" style:width="{cell}px" style:height="{cell}px"></span>
 </div>
 
 <style>
   .am { position: relative; line-height: 0; }
-  canvas { display: block; cursor: crosshair; }
-  .kl { position: absolute; transform-origin: 0 100%; transform: rotate(-55deg); font: 11px var(--mono); color: var(--fg-3); white-space: pre; line-height: 1; }
-  .ql { position: absolute; left: 0; display: flex; align-items: center; justify-content: flex-end; font: 11px var(--mono); color: var(--fg-3); white-space: pre; overflow: hidden; line-height: 1; }
-  .kl.on, .ql.on { color: var(--fg-1); }
-  .axis-k, .axis-q { position: absolute; font: 11px var(--sans); color: var(--fg-3); line-height: 1; }
+  canvas { display: block; cursor: crosshair; outline: 1px solid var(--line-2); image-rendering: pixelated; }
+  .kl { position: absolute; transform-origin: 0 100%; transform: rotate(-55deg); font: var(--fs-11) var(--mono); color: var(--fg-3); white-space: pre; line-height: 1; transition: color var(--dur-fast) var(--ease); }
+  .ql { position: absolute; left: 0; display: flex; align-items: center; justify-content: flex-end; font: var(--fs-11) var(--mono); color: var(--fg-3); white-space: pre; overflow: hidden; line-height: 1; transition: color var(--dur-fast) var(--ease); }
+  .kl.on, .ql.on { color: var(--ink); }
+  .axis-k, .axis-q { position: absolute; font: 500 var(--fs-11) var(--sans); color: var(--fg-3); line-height: 1; }
+  .band, .cellbox { position: absolute; pointer-events: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+  .band { background: var(--ink); }
+  .band.on { opacity: 0.08; }
+  .cellbox { box-shadow: inset 0 0 0 1px var(--ink); }
+  .cellbox.on { opacity: 1; }
   .axis-k { top: 0; }
   .axis-q { left: 0; }
 </style>

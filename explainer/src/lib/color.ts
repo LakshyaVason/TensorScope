@@ -8,8 +8,9 @@ const css = (c: RGB) => `rgb(${c[0]},${c[1]},${c[2]})`;
 // Amber (--sel) is the selection cursor only, so no data scale may approach it:
 // diverging is blue/rose, weights are a cool cyan "phosphor" ramp.
 const PAL = {
-  dark: { neg: hex('#4f9de8'), pos: hex('#e0697d'), mid: hex('#1d2026'), seq0: hex('#1d2026'), seq1: hex('#8fd8ec') },
-  light: { neg: hex('#1f63b5'), pos: hex('#b8364d'), mid: hex('#f1f1ee'), seq0: hex('#f1f1ee'), seq1: hex('#0b6680') },
+  // mids match --card (SDS background-default: white / gray-900) so a zero cell reads as blank card
+  dark: { neg: hex('#4f9de8'), pos: hex('#e0697d'), mid: hex('#1e1e1e'), seq0: hex('#1e1e1e'), seq1: hex('#8fd8ec') },
+  light: { neg: hex('#1f5aa8'), pos: hex('#b0334f'), mid: hex('#ffffff'), seq0: hex('#ffffff'), seq1: hex('#0a5f78') },
 };
 
 export function diverging(theme: 'dark' | 'light', v: number, range: number): string {
