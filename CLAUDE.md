@@ -13,7 +13,8 @@ ends share one capture and persistence core:
   persists every captured tensor to SQLite, and renders a read-only, three-mode
   "Computation Recap" (Understand, Internals, Raw tensors).
 - **`explainer_server.py` + `explainer/`** — a browser explainer (Svelte 5 + Vite) that
-  follows one token through a decoder-layer diagram. It only *reads* saved runs; see
+  follows one token through a decoder layer, drawing its attention as arcs over the
+  prompt. It only *reads* saved runs; see
   [The browser explainer](#the-browser-explainer).
 - **`verify_capture.py`** — loads a real model and proves the capture is faithful and
   complete. This is the test suite that matters; the others only cover helpers and
@@ -52,7 +53,7 @@ npm --prefix explainer run build                            # build explainer/di
 ./.venv/Scripts/python.exe TensorScope.py --self-test       # torch-free: persistence + display helpers
 ./.venv/Scripts/python.exe test_recap.py                    # every recap view over every saved run (~2 min)
 ./.venv/Scripts/python.exe test_explainer_server.py         # served slices bit-exact, DBs byte-identical after
-npm --prefix explainer test                                 # vitest: lib/math + lib/layout
+npm --prefix explainer test                                 # vitest: math, layout, arc geometry, ruler
 npm --prefix explainer run check                            # svelte-check (3 known type errors in QKVNode/RopeNode)
 ./.venv/Scripts/python.exe verify_capture.py                # real model, real capture, full assertions
 ./.venv/Scripts/python.exe verify_capture.py Qwen/Qwen3-4B  # verify the default model too
@@ -305,24 +306,34 @@ The web app (`explainer/src`):
 ```
 lib/api.ts          fetch + slice cache (captures are immutable, so slices never go stale)
 lib/state.svelte.ts the single selection (run, phase, position, layer, head, op, level)
-lib/layout.ts       fisheye layout of the 12-node layer diagram
+lib/layout.ts       ORDER, the 11 steps of a layer (the rest only serves the unused Diagram)
 lib/math.ts         index helpers + exact float32 formatting (f32), tested
 lib/color.ts        the data colour scales
-lib/landing.ts      intro-screen geometry (tested)
+lib/landing.ts      arc geometry and drawing shared by the intro and the stage (tested)
+lib/ruler.ts        layer ruler physics: spacing, throw, rubber band (tested)
 lib/icons.ts        Feather icon paths from Figma's Simple Design System
-components/         Diagram (the graph + playback), one component per node, Landing (intro)
-components/ui/      SDS primitives ported to Svelte (Button, Select, Slider, Switch, …)
+components/         Stage (token row + arcs), LayerMap (steps on a line), Dock (step, play,
+                    layer ruler), Landing (intro), one component per step's detail view
+components/ui/      SDS primitives ported to Svelte (Button, Select, Tabs, Switch, …)
 ```
 
-- The look is Figma's Simple Design System: `app.css` holds the `--sds-*` tokens, and the
-  short tokens components use (`--card`, `--ink`, `--fg-*`, `--sel` …) are aliases onto
-  them. Change the alias, not every component. Inter and Roboto Mono ship in
+- `Diagram.svelte` and `TokenStrip.svelte` are the old graph view. Nothing imports them;
+  they are due for deletion, along with the fisheye code in `lib/layout.ts`.
+- The look is graphite, dark by default with a light version, on the structure of Figma's
+  Simple Design System. `app.css` holds the `--sds-*` tokens and the short aliases
+  components use (`--card`, `--ink`, `--fg-*`, `--sel` …). The graphite values are in the
+  two theme blocks at the end, and both must list the same tokens because the light block
+  also matches `:root`. Change a token, not every component. Geist and Geist Mono ship in
   `public/fonts/`. Every animation must stop under `[data-motion=off]` and
   `prefers-reduced-motion`.
-- The intro screen draws arcs from captured `attention_weights` rows only; its caption
-  states the scaling. Keep it that way: it is the first thing a reader sees.
+- Arcs come only from captured rows: `attention_weights`, or `attention_scores` on the
+  Scores step. The caption states the scaling. Rows crossfade and are never interpolated,
+  masked keys get no arc, and `Stage` draws a slice only if it matches the current
+  selection.
+- Play (`App.svelte`) walks `ORDER` step by step, moves to the next layer at `norm`, and
+  stops after the last layer.
 - Colour rule: amber (`--sel`) means **your selection only**: the chosen token, layer,
-  pinned row/key and play highlight. Data scales must never approach it. Values use
+  pinned row/key and the current step. Data scales must never approach it. Values use
   blue/rose diverging, attention weights a cyan sequential ramp (`lib/color.ts`).
 - Every displayed number is a captured value or labelled derived (`.derived`), matching
   the evidence tiers of the desktop recap. The A·V mix, residual sum and MLP interior are
