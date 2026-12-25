@@ -10,11 +10,11 @@
 
   let {
     scores: rawScores, weights: rawWeights, absQ, labels, width, height, mode = 'weights', pinned = null, hover = null,
-    vColor = null, onhover = undefined, onpin = undefined, compact = false, peak = null, bare = false,
+    vColor = null, onhover = undefined, onpin = undefined, bare = false,
   }: {
     scores: Float32Array | null; weights: Float32Array | null; absQ: number; labels: string[];
     width: number; height: number; mode?: 'scores' | 'weights'; pinned?: number | null; hover?: number | null;
-    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; compact?: boolean; peak?: number | null; bare?: boolean;
+    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; bare?: boolean;
   } = $props();
 
   const t = new Tween(0, { duration: 900, easing: cubicInOut });
@@ -25,8 +25,8 @@
   // the new one (e.g. prefill -> generated adds a key). Never draw a mismatched pair.
   const scores = $derived(rawScores && rawScores.length === n ? rawScores : null);
   const weights = $derived(rawWeights && rawWeights.length === n ? rawWeights : null);
-  const labelH = $derived(compact || bare ? 0 : n > 14 ? 54 : 22);
-  const valueH = $derived(compact ? 0 : 14);
+  const labelH = $derived(bare ? 0 : n > 14 ? 54 : 22);
+  const valueH = $derived(14);
   const plotH = $derived(Math.max(10, height - labelH - valueH - 4));
   const colW = $derived(width / Math.max(1, n));
 
@@ -83,21 +83,14 @@
       <rect class="hit" {x} y="0" width={colW} height={height} />
       {#if ok[j]}
         {@const [y, h] = bar(j)}
-        {#if compact}
-          <!-- overview: thin printed bars; the peak in ink, the pinned key in amber -->
-          <rect class="thin" class:peak={peak === j} x={x + colW * 0.3} {y} width={Math.max(1, colW * 0.4)} height={Math.max(h, 0.75)} />
-        {:else}
           <rect class="bar" x={x + Math.max(0.5, colW * 0.22)} {y} width={Math.max(1, colW * 0.56)} height={Math.max(h, 0.75)} fill={fill(j)} />
-        {/if}
-        {#if !compact && colW >= 30}
+        {#if colW >= 30}
           <text class="val" x={x + colW / 2} y={valueH - 3}>{short(t.current > 0.5 && weights ? weights[j] : scores ? scores[j] : 0, colW > 44 ? 3 : 2)}</text>
         {/if}
-      {:else if compact}
-        <rect class="masked" x={x + colW * 0.3} y={(t.current > 0.5 ? valueH + plotH : zeroY) - 6} width={Math.max(1, colW * 0.4)} height="6" fill="url(#{pid})" />
       {:else}
         <rect class="masked" x={x + colW * 0.22} y={valueH} width={colW * 0.56} height={plotH} fill="url(#{pid})" />
       {/if}
-      {#if !compact && !bare}
+      {#if !bare}
         <text class="lab" class:rot={n > 14} x={x + colW / 2} y={valueH + plotH + 13}
               transform={n > 14 ? `rotate(-55 ${x + colW / 2} ${valueH + plotH + 9})` : undefined}>{lab}</text>
       {/if}
@@ -113,13 +106,8 @@
   .hit { fill: transparent; cursor: pointer; transition: fill var(--dur-fast) var(--ease); }
   .col.hover .hit { fill: var(--hover); }
   .col.pinned .hit { fill: var(--pin-bg); }
-  .thin, .bar, .masked, .val { transition: opacity var(--dur-fast) var(--ease), fill var(--dur-fast) var(--ease); }
-  .thin { fill: var(--fg-3); }
-  .thin.peak { fill: var(--ink); }
-  .col.hover .thin { fill: var(--ink); }
-  .col.pinned .thin { fill: var(--sel); }
+  .bar, .masked, .val { transition: opacity var(--dur-fast) var(--ease), fill var(--dur-fast) var(--ease); }
   /* hover: the bar under the pointer stays full, the rest step back */
-  .ar.dim .col:not(.hover):not(.pinned) .thin,
   .ar.dim .col:not(.hover):not(.pinned) .bar,
   .ar.dim .col:not(.hover):not(.pinned) .masked,
   .ar.dim .col:not(.hover):not(.pinned) .val { opacity: 0.4; }

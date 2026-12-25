@@ -172,7 +172,10 @@ generated token, and arcs show how strongly the chosen token attends to each ear
   running past attention and the MLP. Click a step to open it, or hover it for its tensor
   shape. Dashed steps were not captured, so they show no numbers.
 - **Scores, Softmax and Heads** draw arcs; switch to *Arcs + numbers* or *Inspect* (the full
-  matrix or map) at the top right. The other steps show their vectors above the tokens.
+  matrix or map) at the top right.
+- **A·V** stands each token's captured value on the row as a small coloured column, fainter
+  where its weight is small. Hover a cell for its number. The other steps show the chosen
+  token's vector rising out of it.
 - **The dock at the bottom** has step back, play and step forward, plus a layer ruler you can
   drag, throw or tap. Its **Head** button opens the head, speed and motion settings.
 - **Play** walks through the steps, then on to the next layer. Turning **Motion** off stops
@@ -240,7 +243,7 @@ The other test suites need no GPU and only read your saved runs:
 .\.venv\Scripts\python.exe TensorScope.py --self-test     # persistence + display helpers, seconds
 .\.venv\Scripts\python.exe test_recap.py                   # builds every recap view over every saved run, ~2 min
 .\.venv\Scripts\python.exe test_explainer_server.py        # served slices are bit-exact; databases unchanged
-npm --prefix explainer test                                # explainer index, number, layout, arc and ruler helpers
+npm --prefix explainer test                                # explainer index, number, arc and ruler helpers
 ```
 
 ## What gets captured

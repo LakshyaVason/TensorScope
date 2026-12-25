@@ -53,8 +53,8 @@ npm --prefix explainer run build                            # build explainer/di
 ./.venv/Scripts/python.exe TensorScope.py --self-test       # torch-free: persistence + display helpers
 ./.venv/Scripts/python.exe test_recap.py                    # every recap view over every saved run (~2 min)
 ./.venv/Scripts/python.exe test_explainer_server.py         # served slices bit-exact, DBs byte-identical after
-npm --prefix explainer test                                 # vitest: math, layout, arc geometry, ruler
-npm --prefix explainer run check                            # svelte-check (3 known type errors in QKVNode/RopeNode)
+npm --prefix explainer test                                 # vitest: math, arc geometry, ruler
+npm --prefix explainer run check                            # svelte-check (no errors; `class:`/`@const` deprecation warnings)
 ./.venv/Scripts/python.exe verify_capture.py                # real model, real capture, full assertions
 ./.venv/Scripts/python.exe verify_capture.py Qwen/Qwen3-4B  # verify the default model too
 ```
@@ -306,7 +306,7 @@ The web app (`explainer/src`):
 ```
 lib/api.ts          fetch + slice cache (captures are immutable, so slices never go stale)
 lib/state.svelte.ts the single selection (run, phase, position, layer, head, op, level)
-lib/layout.ts       ORDER, the 11 steps of a layer (the rest only serves the unused Diagram)
+lib/layout.ts       ORDER, the 11 steps of a layer
 lib/math.ts         index helpers + exact float32 formatting (f32), tested
 lib/color.ts        the data colour scales
 lib/landing.ts      arc geometry and drawing shared by the intro and the stage (tested)
@@ -317,8 +317,6 @@ components/         Stage (token row + arcs), LayerMap (steps on a line), Dock (
 components/ui/      SDS primitives ported to Svelte (Button, Select, Tabs, Switch, …)
 ```
 
-- `Diagram.svelte` and `TokenStrip.svelte` are the old graph view. Nothing imports them;
-  they are due for deletion, along with the fisheye code in `lib/layout.ts`.
 - The look is graphite, dark by default with a light version, on the structure of Figma's
   Simple Design System. `app.css` holds the `--sds-*` tokens and the short aliases
   components use (`--card`, `--ink`, `--fg-*`, `--sel` …). The graphite values are in the
@@ -327,7 +325,8 @@ components/ui/      SDS primitives ported to Svelte (Button, Select, Tabs, Switc
   `public/fonts/`. Every animation must stop under `[data-motion=off]` and
   `prefers-reduced-motion`.
 - Arcs come only from captured rows: `attention_weights`, or `attention_scores` on the
-  Scores step. The caption states the scaling. Rows crossfade and are never interpolated,
+  Scores step. A·V adds each key's captured `v_attended` column; the sum stays an empty
+  outline marked "not captured". The caption states the scaling. Rows crossfade and are never interpolated,
   masked keys get no arc, and `Stage` draws a slice only if it matches the current
   selection.
 - Play (`App.svelte`) walks `ORDER` step by step, moves to the next layer at `norm`, and

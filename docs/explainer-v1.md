@@ -127,10 +127,11 @@ gate would prove that on every run.
   | Overview, Softmax | `attention_weights` row of the selected head, cyan |
   | Scores | `attention_scores` row, rose above zero and blue below; later tokens hatched as masked |
   | Heads | every head's `attention_weights` row faint, the selected head on top, one scale for all |
-  | Other steps | none: the captured vectors sit above the tokens |
+  | A·V | the Softmax arcs in the V colour, over one column per key: its captured `v_attended` vector, four numbers per row, fainter where its weight is small. The sum is an empty outline marked "not captured" |
+  | Other steps | none: the captured vector rises from the chosen token; Add and MLP are dashed and show no numbers |
 
-- **Detail**: *Arcs*, *Arcs + numbers* and *Inspect* on the arc steps; *Vectors* and *Inspect*
-  on the others. Embedding; RMSNorm in/out with derived RMS; raw Q/K/V folded per head with
+- **Detail**: *Arcs*, *Arcs + numbers* and *Inspect* on the arc steps (*Arcs* and *Inspect*
+  on A·V); *Vectors* and *Inspect* on the others. Embedding; RMSNorm in/out with derived RMS; raw Q/K/V folded per head with
   the selected head and its KV head outlined; raw vs post-RoPE per head with a bit-identical
   check showing V is not rotated; score and softmax rows; the full T×T matrix with linked
   hover and pin; A·V with real V rows shaded by weight and the sum as an empty outline; all
@@ -155,10 +156,6 @@ gate would prove that on every run.
   network.
 - Every animation stops under `prefers-reduced-motion` or the Motion switch
   (`[data-motion=off]` on `<html>`).
-
-Still to do: an arc scene for A·V, vectors that rise from the chosen token, and deleting the
-old graph view (`Diagram.svelte`, `TokenStrip.svelte`, the fisheye code in `lib/layout.ts`),
-which nothing imports any more.
 
 ## Limitations
 

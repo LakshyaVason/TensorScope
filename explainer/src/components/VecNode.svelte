@@ -15,8 +15,8 @@
     op === 'embed' ? spec('embedding', `0,${sel.pos},:`, -1)
     : op === 'norm' ? spec('normalized_input', `0,${sel.pos},:`)
     : spec('layer_output', `0,${sel.pos},:`));
-  const input = useSlice(() => (op === 'embed' || level === 'overview' || level === 'compact' ? null : layerInputSpec()));
-  const update = useSlice(() => (op === 'layer_out' && (level === 'focus' || level === 'inspect') ? spec('attention_output', `0,${sel.pos},:`) : null));
+  const input = useSlice(() => (op === 'embed' ? null : layerInputSpec()));
+  const update = useSlice(() => (op === 'layer_out' ? spec('attention_output', `0,${sel.pos},:`) : null));
 
   function hover(sl: Slice | null, k: number | null) {
     if (!sl || k == null) { readout.current = null; return; }
@@ -24,20 +24,13 @@
     const lay = sp.layer < 0 ? '' : `layer ${sp.layer} · `;
     readout.current = { where: `${sp.phase} · ${lay}${sp.name}[0, ${sel.pos}, ${k}]`, value: f32(sl.data[k]) };
   }
-  const big = $derived(level === 'focus' || level === 'inspect');
   const colW = $derived(op === 'embed' ? w : (w - 120) / (op === 'layer_out' ? 3 : 2));
   const gridH = $derived(h - 56);
-  const cols = $derived(foldCols(d, big ? colW : w, big ? gridH : h - 4, big ? 2 : 1));
+  const cols = $derived(foldCols(d, colW, gridH, 2));
   const inName = $derived(sel.layer === 0 ? 'embedding' : `layer_output (layer ${sel.layer - 1})`);
 </script>
 
-{#if !big}
-  <div class="mini">
-    <span class="dim">{out.value ? out.value.shape[out.value.shape.length - 1] : d}</span>
-    <span class="eq">{#if op === 'embed'}E[token]{:else if op === 'norm'}g · x / rms(x){:else}x + attn + mlp{/if}</span>
-    {#if out.value && h >= 64}{@const v = short(rms(out.value.data))}<span class="dim">rms {#key v}<span class="derived xf" title="computed by TensorScope for display">{v}</span>{/key}</span>{/if}
-  </div>
-{:else if op === 'embed'}
+{#if op === 'embed'}
   <div class="one">
     <p class="cap">Row <b>{sel.phase === "prefill" ? s.prompt_tokens[sel.pos].id : s.generated_tokens[0].id}</b> of the embedding table · {d} numbers · folded {cols} per row for display</p>
     <VectorGrid data={out.value?.data ?? null} {cols} width={w} maxCell={level === 'inspect' ? 14 : 9} onhover={(k) => hover(out.value, k)} />
@@ -66,15 +59,7 @@
 {/if}
 
 <style>
-  .mini { display: flex; flex-direction: column; justify-content: safe center; gap: 4px; overflow: hidden; height: 100%; }
   /* lines that do not fit wrap into a second full-width column, which overflow hides whole */
-  .mini { flex-wrap: wrap; align-content: flex-start; }
-  .mini > * { width: 100%; }
-  .mini .derived { font: 500 var(--fs-12)/1 var(--mono); color: var(--fg-1); font-variant-numeric: tabular-nums; }
-  .dim { font: var(--fs-11)/1 var(--mono); color: var(--fg-3); }
-  .eq { font: 500 var(--fs-12)/14px var(--math); color: var(--fg-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; order: -1; } /* the formula survives clipping first */
-  .xf { animation: xf var(--dur-slow) var(--ease); }
-  @keyframes xf { from { opacity: 0; } }
 
   .one { display: flex; flex-direction: column; gap: 8px; }
   .flow { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 28px; align-items: start; position: relative; }

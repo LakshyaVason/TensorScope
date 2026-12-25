@@ -5,16 +5,15 @@
   import { useSlice } from '../lib/use.svelte';
   import { data, geometry, queryAbs, readout, sel, ui } from '../lib/state.svelte';
   import { keyLabels, queryLabels, spec } from '../lib/view';
-  import { allowed, f32, isMaskedScore, short } from '../lib/math';
+  import { allowed, f32, isMaskedScore } from '../lib/math';
 
   // `bare`: the token row right below already labels the columns
   let { op, level, w, h, bare = false }: { op: 'scores' | 'softmax'; level: string; w: number; h: number; bare?: boolean } = $props();
   const s = $derived(data.summary!);
   const g = $derived(geometry(s, sel.phase));
   const abs = $derived(queryAbs(s));
-  const big = $derived(level === 'focus' || level === 'inspect');
   const sc = useSlice(() => spec('attention_scores', `0,${sel.head},${sel.pos},:`));
-  const wt = useSlice(() => (op === 'softmax' || big ? spec('attention_weights', `0,${sel.head},${sel.pos},:`) : null));
+  const wt = useSlice(() => (spec('attention_weights', `0,${sel.head},${sel.pos},:`)));
   const full = useSlice(() => (level === 'inspect' ? spec(op === 'scores' ? 'attention_scores' : 'attention_weights', `0,${sel.head},:,:`) : null));
   const fullOther = useSlice(() => (level === 'inspect' ? spec(op === 'scores' ? 'attention_weights' : 'attention_scores', `0,${sel.head},:,:`) : null));
   const labels = $derived(keyLabels(s));
@@ -50,29 +49,8 @@
   const rowW = $derived(inspect ? w - side - 57 : w);
   const rowH = $derived(inspect ? Math.min(h - 170, 320) : h - (bare ? 72 : 128));
   const focusKey = $derived(sel.hoverKey ?? pinned);
-  // argmax over the allowed keys of the captured row: picked by TensorScope (derived), value is the model's
-  let ph = $state(0);
-  const peak = $derived.by(() => {
-    const row = op === 'softmax' ? wt.value?.data : sc.value?.data;
-    if (!row || row.length !== labels.length) return null;
-    let j = -1;
-    for (let k = 0; k < row.length; k++) if (allowed(k, abs) && (j < 0 || row[k] > row[j])) j = k;
-    return j < 0 ? null : { j, v: row[j] };
-  });
 </script>
 
-{#if !big}
-  <div class="ov">
-    <div class="plot" bind:clientHeight={ph}>
-    <AttentionRow scores={sc.value?.data ?? null} weights={op === 'softmax' ? (wt.value?.data ?? null) : null} absQ={abs} labels={labels}
-      width={w} height={Math.max(10, ph)} mode={op === 'softmax' ? 'weights' : 'scores'} compact pinned={sel.key} peak={peak?.j ?? null}
-      hover={sel.hoverKey} onhover={(j) => show(abs, j, sc.value?.data ?? null, wt.value?.data ?? null)} />
-    </div>
-    {#if peak}
-      <p class="peak"><span class="derived" title="largest allowed {op === 'softmax' ? 'weight' : 'score'} in this captured row; the pick is TensorScope's (derived), the value is the model's">max</span> {#key peak.v}<b class="xf">{short(peak.v, 2)}</b>{/key}<br />{#key peak.j}<span class="tk xf">→ {labels[peak.j]}</span>{/key}</p>
-    {/if}
-  </div>
-{:else}
   <div class="attn" class:inspect>
    <div class="left">
     <div class="eq">
@@ -118,17 +96,8 @@
       </div>
     {/if}
   </div>
-{/if}
 
 <style>
-  .ov { display: flex; flex-direction: column; gap: 4px; height: 100%; }
-  .plot { flex: 1 1 0; min-height: 0; }
-  .peak { margin: 0; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
-  .peak .tk { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: var(--fs-11); }
-  .peak b { font: 500 var(--fs-13)/16px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-  /* a new captured value fades in; nothing in between is ever drawn */
-  .xf { animation: xf var(--dur-slow) var(--ease); }
-  @keyframes xf { from { opacity: 0; } }
   .attn { display: flex; flex-direction: column; gap: 8px; }
   .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font: 500 var(--fs-13)/20px var(--math); color: var(--fg-1); }
   .eq sub { font-size: 0.72em; }

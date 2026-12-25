@@ -2,15 +2,12 @@
   // Operations the architecture performs whose results this capture does not keep.
   // Drawn as structure with real widths; no numbers are shown because none were stored.
   import { data } from '../lib/state.svelte';
-  let { op, level }: { op: 'add_attn' | 'mlp'; level: string; w: number; h: number } = $props();
+  let { op }: { op: 'add_attn' | 'mlp' } = $props();
   const s = $derived(data.summary!);
   const A = $derived(s.architecture);
-  const big = $derived(level === 'focus' || level === 'inspect');
 </script>
 
-{#if !big}
-  <div class="mini">{#if op === 'add_attn'}+{:else}<small title="the MLP interior (gate, up, down projections) is not stored by this capture; its effect is inside layer_output">not retained<br />by this capture</small>{/if}</div>
-{:else if op === 'add_attn'}
+{#if op === 'add_attn'}
   <div class="c">
     <p class="eq">x′ = x + u</p>
     <p>x — the residual stream entering layer, captured as the previous layer output (or the embedding).</p>
@@ -34,8 +31,6 @@
 {/if}
 
 <style>
-  .mini { height: 100%; display: flex; align-items: center; justify-content: center; font: 400 var(--fs-22) var(--sans); color: var(--fg-2); }
-  .mini small { font: var(--fs-11)/16px var(--sans); color: var(--fg-3); text-align: center; }
   .c { font: var(--fs-13)/20px var(--sans); color: var(--fg-2); max-width: 560px; }
   .c p { margin: 0 0 8px; }
   .eq { font: 500 var(--fs-16)/24px var(--math) !important; color: var(--ink); }

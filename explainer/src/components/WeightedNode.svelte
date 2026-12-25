@@ -14,9 +14,8 @@
   const g = $derived(geometry(s, sel.phase));
   const abs = $derived(queryAbs(s));
   const hd = $derived(s.dims.head_dim);
-  const big = $derived(level === 'focus' || level === 'inspect');
-  const wt = useSlice(() => (big ? spec('attention_weights', `0,${sel.head},${sel.pos},:`) : null));
-  const vs = useSlice(() => (big ? spec('v_attended', `0,${sel.head},:,:`) : null));
+  const wt = useSlice(() => spec('attention_weights', `0,${sel.head},${sel.pos},:`));
+  const vs = useSlice(() => spec('v_attended', `0,${sel.head},:,:`));
   const labels = $derived(keyLabels(s));
   const keys = $derived(Array.from({ length: g.keyLen }, (_, j) => j).filter((j) => allowed(j, abs)));
   const maxW = $derived(wt.value ? Math.max(...keys.map((j) => wt.value!.data[j])) : 1);
@@ -25,11 +24,6 @@
   const stripW = $derived(w - 238);
 </script>
 
-{#if !big}
-  <div class="mini">
-    <div class="nr" title="the weighted sum Σ a·v is not retained by this capture; open the block to see the captured weights and values">Σ a·v<br />not retained</div>
-  </div>
-{:else}
   <div class="av">
     <div class="rows" class:dim={sel.hoverKey != null && keys.includes(sel.hoverKey)} style:--rh="{rowH}px">
       {#each keys as j}
@@ -55,11 +49,8 @@
       <span class="ghost" style:width="{stripW}px">not retained by this capture — goes straight into W<sub>o</sub></span>
     </div>
   </div>
-{/if}
 
 <style>
-  .mini { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
-  .nr { border: 1px dashed var(--line-2); border-radius: var(--r-control); padding: 4px 0; font: var(--fs-11)/16px var(--sans); color: var(--fg-3); text-align: center; }
   .av { display: flex; flex-direction: column; gap: 12px; }
   .rows { display: flex; flex-direction: column; }
   .r { display: grid; grid-template-columns: 72px 26px 60px 48px 1fr; align-items: center; gap: 8px; height: var(--rh); cursor: pointer; border-radius: var(--r-4); transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }

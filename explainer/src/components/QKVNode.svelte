@@ -12,7 +12,6 @@
   let { level, w, h }: { level: string; w: number; h: number } = $props();
   const s = $derived(data.summary!);
   const D = $derived(s.dims);
-  const big = $derived(level === 'focus' || level === 'inspect');
   const q = useSlice(() => spec('q', `0,${sel.pos},:`));
   const k = useSlice(() => spec('k', `0,${sel.pos},:`));
   const v = useSlice(() => spec('v', `0,${sel.pos},:`));
@@ -29,20 +28,9 @@
     };
   }
   const rowH = $derived(Math.max(1, (h - 130) / (D.heads + 2 * D.kv_heads)));
-  const cell = $derived(Math.min(big ? (level === 'inspect' ? 7 : 5) : 2, (w - 34) / D.head_dim, big ? Math.max(1.2, rowH * 0.92) : 99));
+  const cell = $derived(Math.min(level === 'inspect' ? 7 : 5, (w - 34) / D.head_dim, Math.max(1.2, rowH * 0.92)));
 </script>
 
-{#if !big}
-  <div class="mini">
-    {#each [['q', q, 'var(--q)'], ['k', k, 'var(--k)'], ['v', v, 'var(--v)']] as [lab, sl, col]}
-      {@const val = (sl as typeof q).value}
-      <div class="lane" style:--c={col}>
-        <span class="dim"><b>{lab}</b> {val ? val.shape[val.shape.length - 1] : (lab === 'q' ? D.q_width : D.kv_width)}</span>
-        <span class="eq">W<sub>{lab}</sub>x</span>
-      </div>
-    {/each}
-  </div>
-{:else}
   <div class="grids">
     <figure style:--c="var(--q)">
       <figcaption><b>Q</b> = x̂ W<sub>Q</sub> · {D.hidden} → {D.q_width} = {D.heads} heads × {D.head_dim} · raw, before QK-norm and RoPE</figcaption>
@@ -58,14 +46,8 @@
     </figure>
     <p class="gqa">Query head <b>h{sel.head}</b> reads key/value head <b>kv{kv}</b> — {D.heads} query heads share {D.kv_heads} kv heads, {group} per group.</p>
   </div>
-{/if}
 
 <style>
-  .mini { display: flex; flex-direction: column; justify-content: space-around; height: 100%; }
-  .lane { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--c); border-radius: 1px; }
-  .dim { font: var(--fs-11)/1 var(--mono); color: var(--fg-3); padding-left: 4px; }
-  .dim b { color: var(--c); font-weight: 500; }
-  .eq { padding-left: 4px; font: 500 var(--fs-12)/1 var(--math); color: var(--fg-1); }
   .grids { display: flex; flex-direction: column; gap: 12px; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
   figcaption { font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
