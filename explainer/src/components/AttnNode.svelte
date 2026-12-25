@@ -7,7 +7,8 @@
   import { keyLabels, queryLabels, spec } from '../lib/view';
   import { allowed, f32, isMaskedScore, short } from '../lib/math';
 
-  let { op, level, w, h }: { op: 'scores' | 'softmax'; level: string; w: number; h: number } = $props();
+  // `bare`: the token row right below already labels the columns
+  let { op, level, w, h, bare = false }: { op: 'scores' | 'softmax'; level: string; w: number; h: number; bare?: boolean } = $props();
   const s = $derived(data.summary!);
   const g = $derived(geometry(s, sel.phase));
   const abs = $derived(queryAbs(s));
@@ -46,8 +47,8 @@
   const scale = $derived(1 / Math.sqrt(s.dims.head_dim));
   const inspect = $derived(level === 'inspect');
   const side = $derived(inspect ? Math.min(h - 30, w * 0.5) : 0);
-  const rowW = $derived(inspect ? w - side - 24 : w);
-  const rowH = $derived(inspect ? Math.min(h - 170, 320) : h - 128);
+  const rowW = $derived(inspect ? w - side - 57 : w);
+  const rowH = $derived(inspect ? Math.min(h - 170, 320) : h - (bare ? 72 : 128));
   const focusKey = $derived(sel.hoverKey ?? pinned);
   // argmax over the allowed keys of the captured row: picked by TensorScope (derived), value is the model's
   let ph = $state(0);
@@ -89,7 +90,7 @@
       {/if}
     </div>
     <AttentionRow scores={sc.value?.data ?? null} weights={op === 'softmax' ? (wt.value?.data ?? null) : null} absQ={abs} {labels}
-      width={rowW} height={rowH} {mode} {pinned} hover={sel.hoverKey}
+      width={rowW} height={rowH} {bare} {mode} {pinned} hover={sel.hoverKey}
       onhover={(j) => show(abs, j, sc.value?.data ?? null, wt.value?.data ?? null)}
       onpin={(j) => (sel.key = sel.key === j ? null : j)} />
     <p class="legend">
@@ -142,6 +143,6 @@
   .sep { color: var(--line-2); }
   .attn.inspect { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
   .left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .matrix { border-left: 1px solid var(--line-1); padding-left: 16px; }
+  .matrix { border-left: 1px solid var(--line-1); padding: 0 16px; } /* right: the slanted key labels overhang */
   .mcap { margin: 0 0 8px; font: var(--fs-12)/16px var(--sans); color: var(--fg-3); }
 </style>

@@ -10,11 +10,11 @@
 
   let {
     scores: rawScores, weights: rawWeights, absQ, labels, width, height, mode = 'weights', pinned = null, hover = null,
-    vColor = null, onhover = undefined, onpin = undefined, compact = false, peak = null,
+    vColor = null, onhover = undefined, onpin = undefined, compact = false, peak = null, bare = false,
   }: {
     scores: Float32Array | null; weights: Float32Array | null; absQ: number; labels: string[];
     width: number; height: number; mode?: 'scores' | 'weights'; pinned?: number | null; hover?: number | null;
-    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; compact?: boolean; peak?: number | null;
+    vColor?: string | null; onhover?: (j: number | null) => void; onpin?: (j: number) => void; compact?: boolean; peak?: number | null; bare?: boolean;
   } = $props();
 
   const t = new Tween(0, { duration: 900, easing: cubicInOut });
@@ -25,7 +25,7 @@
   // the new one (e.g. prefill -> generated adds a key). Never draw a mismatched pair.
   const scores = $derived(rawScores && rawScores.length === n ? rawScores : null);
   const weights = $derived(rawWeights && rawWeights.length === n ? rawWeights : null);
-  const labelH = $derived(compact ? 0 : n > 14 ? 54 : 22);
+  const labelH = $derived(compact || bare ? 0 : n > 14 ? 54 : 22);
   const valueH = $derived(compact ? 0 : 14);
   const plotH = $derived(Math.max(10, height - labelH - valueH - 4));
   const colW = $derived(width / Math.max(1, n));
@@ -97,7 +97,7 @@
       {:else}
         <rect class="masked" x={x + colW * 0.22} y={valueH} width={colW * 0.56} height={plotH} fill="url(#{pid})" />
       {/if}
-      {#if !compact}
+      {#if !compact && !bare}
         <text class="lab" class:rot={n > 14} x={x + colW / 2} y={valueH + plotH + 13}
               transform={n > 14 ? `rotate(-55 ${x + colW / 2} ${valueH + plotH + 9})` : undefined}>{lab}</text>
       {/if}

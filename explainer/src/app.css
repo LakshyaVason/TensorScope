@@ -524,18 +524,21 @@
 }
 /* ---------------------------------------------------------------------------
  * TensorScope aliases. Components use these short names; they all resolve to
- * SDS tokens above so the whole app follows SDS (and its dark mapping).
+ * SDS tokens above. The graphite look (after uberdesigner's "budget mixer") is the set of SDS
+ * surface / text / border tokens re-valued in the two theme blocks below; both blocks must
+ * list the same tokens, because the light block also matches :root.
  * ------------------------------------------------------------------------- */
-@font-face { font-family: 'Inter'; src: url('/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Roboto Mono'; src: url('/fonts/RobotoMono.ttf') format('truetype'); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/fonts/Geist.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
 
 :root {
-  --sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
-  --mono: 'Roboto Mono', 'Cascadia Mono', Consolas, monospace;
-  --serif: var(--sans); /* serif dropped: SDS is all-sans */
-  --math: 'Inter', 'Cambria Math', 'STIX Two Math', serif; /* math font only as glyph fallback */
+  --sans: 'Geist', system-ui, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', 'Cascadia Mono', Consolas, monospace;
+  --serif: var(--sans); /* serif dropped: the app is all-sans */
+  --math: 'Geist', 'Cambria Math', 'STIX Two Math', serif; /* math font only as glyph fallback */
   --sds-typography-family-sans: var(--sans);
   --sds-typography-family-mono: var(--mono);
+  --sds-typography-weight-semibold: 500; /* graphite: hierarchy by size and grey, not weight */
   --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-22: 22px; --fs-24: 24px;
   --r-4: var(--sds-size-radius-100); --r-6: 6px; --r-8: var(--sds-size-radius-200); --r-16: var(--sds-size-radius-400); --r-full: var(--sds-size-radius-full);
   --r-control: var(--sds-size-radius-200); --r-card: var(--sds-size-radius-400);
@@ -561,9 +564,16 @@
 }
 :root, [data-theme='light'] {
   color-scheme: light;
-  --bg-2: var(--sds-color-gray-200);
-  --line-1: var(--sds-color-gray-200); --line-2: var(--sds-color-border-default-default);
-  --fg-2: var(--sds-color-gray-600); --fg-3: var(--sds-color-gray-600); /* SDS secondary is ~4.2:1 on --paper */
+  --sds-color-background-default-default: #fbfbfc; --sds-color-background-default-default-hover: #f1f1f2;
+  --sds-color-background-default-secondary: #f1f1f2; --sds-color-background-default-secondary-hover: #e4e4e7;
+  --sds-color-text-default-default: #111113; --sds-color-text-default-secondary: #5a5a62;
+  --sds-color-icon-default-default: #111113; --sds-color-icon-default-secondary: #5a5a62;
+  --sds-color-border-default-default: #d8d8dd; --sds-color-border-default-secondary: #8d8d96;
+  --panel: linear-gradient(180deg, #ffffff, #f7f7f8); --panel-edge: inset 0 0 0 1px #dcdce1;
+  --cap: linear-gradient(180deg, #2c2c31, #0a0a0c 60%); --cap-ink: #ffffff;
+  --cap-shadow: 0 4px 8px rgba(10, 10, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --bg-2: #e7e7ea; --line-1: #e4e4e7; --line-2: var(--sds-color-border-default-default);
+  --fg-2: #45454c; --fg-3: #5a5a62; /* 6:1 on --paper */
   --res: var(--sds-color-gray-300); --res-hi: var(--sds-color-gray-700);
   --q: #2f62b8; --k: #7d4fc4; --v: #1d7f5c;
   --sel: var(--sds-color-yellow-700); /* #975102: 6.4:1 on white */
@@ -573,9 +583,16 @@
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-2: var(--sds-color-gray-700);
-  --line-1: var(--sds-color-gray-700); --line-2: var(--sds-color-border-default-default);
-  --fg-2: var(--sds-color-white-700); --fg-3: var(--sds-color-text-default-secondary);
+  --sds-color-background-default-default: #161618; --sds-color-background-default-default-hover: #222226;
+  --sds-color-background-default-secondary: #070708; --sds-color-background-default-secondary-hover: #2b2b2f;
+  --sds-color-text-default-default: #f1f1f3; --sds-color-text-default-secondary: rgba(241, 241, 243, 0.6);
+  --sds-color-icon-default-default: #f1f1f3; --sds-color-icon-default-secondary: rgba(241, 241, 243, 0.6);
+  --sds-color-border-default-default: rgba(255, 255, 255, 0.12); --sds-color-border-default-secondary: rgba(255, 255, 255, 0.3);
+  --panel: linear-gradient(180deg, #1b1b1e, #131315 45%, #0f0f11); --panel-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --cap: linear-gradient(180deg, #f4f4f6, #d3d3d7 48%, #a9a9ae 52%, #c9c9cd); --cap-ink: #111113;
+  --cap-shadow: 0 6px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --bg-2: #232326; --line-1: rgba(255, 255, 255, 0.07); --line-2: var(--sds-color-border-default-default);
+  --fg-2: rgba(241, 241, 243, 0.8); --fg-3: var(--sds-color-text-default-secondary);
   --res: var(--sds-color-gray-600); --res-hi: var(--sds-color-gray-300);
   --q: #6fa2ee; --k: #b391ee; --v: #4cc394;
   --sel: var(--sds-color-yellow-400);
@@ -585,8 +602,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 400 var(--fs-14)/1.43 var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
-b, strong, h1, h2, h3, h4, th { font-weight: 600; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 400 var(--fs-14)/1.43 var(--sans); -webkit-font-smoothing: antialiased; }
+b, strong, h1, h2, h3, h4, th { font-weight: 500; }
 button, select, input, textarea { font: inherit; color: inherit; }
 select {
   background: var(--card); color: var(--ink); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-control);

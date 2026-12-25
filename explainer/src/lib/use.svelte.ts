@@ -6,6 +6,7 @@ export function useSlice(spec: () => TensorSpec | null) {
   const s = $state({ value: null as Slice | null, error: '', loading: false });
   $effect(() => {
     const sp = spec();
+    s.error = ''; // an old failure says nothing about the new selection
     if (!sp) { s.value = null; return; }
     let live = true;
     s.loading = true;

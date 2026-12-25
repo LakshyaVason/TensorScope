@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arcControl, nearest, tokenPoints, weightStyle } from './landing';
+import { arcAt, arcControl, GAP, nearest, pickLabels, rowMax, tokenPoints, weightStyle } from './landing';
 
 describe('landing geometry', () => {
   it('spreads tokens end to end with the dip in the middle', () => {
@@ -24,5 +24,20 @@ describe('landing geometry', () => {
     const pts = [{ x: 0, y: 0 }, { x: 10, y: 0 }];
     expect(nearest(pts, { x: 7, y: 1 }, 20)).toBe(1);
     expect(nearest(pts, { x: 100, y: 0 }, 20)).toBe(-1);
+  });
+  it('scales a row by its largest magnitude off the query, ignoring masked entries', () => {
+    expect(rowMax(new Float32Array([-3, 9, 2, -3.4e38]), 1)).toBe(3);
+    expect(rowMax(new Float32Array([5]), 0)).toBe(0);
+  });
+  it('hits the arc under the pointer, on either side of the query', () => {
+    const pts = [0, 100, 200, 300].map((x) => ({ x, y: 400 }));
+    const top = (a: number, b: number) => (400 - GAP + arcControl(pts[a], pts[b], 500).y) / 2;
+    expect(arcAt(pts, 3, [0, 1, 2], { x: 150, y: top(3, 0) }, 500, 8)).toBe(0);
+    expect(arcAt(pts, 3, [0, 1, 2], { x: 200, y: top(3, 1) }, 500, 8)).toBe(1);
+    expect(arcAt(pts, 0, [2], { x: 100, y: top(0, 2) }, 500, 8)).toBe(2);
+    expect(arcAt(pts, 3, [0, 1, 2], { x: 150, y: 10 }, 500, 8)).toBe(-1);
+  });
+  it('keeps labels in priority order without overlaps', () => {
+    expect([...pickLabels([10, 11, 14, 10], 5, 18)]).toEqual([10, 14]);
   });
 });

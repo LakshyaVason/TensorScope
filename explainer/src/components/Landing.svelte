@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { getSlice } from '../lib/api';
   import { sequential } from '../lib/color';
-  import { arcControl, nearest, tokenPoints, weightStyle, type Pt } from '../lib/landing';
+  import { nearest, strokeRow, tokenPoints, type Pt } from '../lib/landing';
   import { data, sel, ui, visible } from '../lib/state.svelte';
   import Button from './ui/Button.svelte';
   import Icon from './ui/Icon.svelte';
@@ -84,34 +84,22 @@
 
     ctx.save();
     ctx.translate(px, py);
-    const strokeRow = (r: Float32Array | undefined, q: number, color: string, mul: number) => {
-      if (!r || mul <= 0) return;
-      let max = 0;
-      r.forEach((v, j) => { if (j !== q && Number.isFinite(v) && v > max) max = v; });
-      ctx.strokeStyle = color;
-      for (let j = 0; j < pts.length && j < r.length; j++) {
-        if (j === q) continue;
-        const st = weightStyle(r[j], max);
-        if (!st.alpha) continue;
-        const a = pts[q], b = pts[j], c = arcControl(a, b, h * 0.5);
-        ctx.globalAlpha = st.alpha * mul;
-        ctx.lineWidth = st.width;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y - 10); ctx.quadraticCurveTo(c.x, c.y, b.x, b.y - 10); ctx.stroke();
-      }
+    const stroke = (r: Float32Array | undefined, q: number, color: string, mul: number) => {
+      if (r) strokeRow(ctx, pts, q, r, () => color, mul, h * 0.5);
     };
     // Hovered token: fetch its row after a short dwell (throttle), draw it in ink, fade the rest.
     const hr = hover >= 0 && now - hoverAt > 80 ? row(layer, hover) : undefined;
     const bgMul = hr ? 0.15 : 1;
-    if (t < 1 && prev >= 0) strokeRow(row(prev, query), query, arc, (1 - t) * bgMul);
-    strokeRow(row(layer, query), query, arc, t * bgMul);
-    if (hr) strokeRow(hr, hover, ink, 1);
+    if (t < 1 && prev >= 0) stroke(row(prev, query), query, arc, (1 - t) * bgMul);
+    stroke(row(layer, query), query, arc, t * bgMul);
+    if (hr) stroke(hr, hover, ink, 1);
     const cq = hr ? hover : -1;
     if (cq !== capQuery) capQuery = cq;
     ctx.globalAlpha = 1;
 
     // Tokens: muted, the selection in amber, the hovered one in ink.
     const step = pts.length > 1 ? pts[1].x - pts[0].x : 999;
-    ctx.font = '12px "Roboto Mono", Consolas, monospace';
+    ctx.font = '12px "Geist Mono", Consolas, monospace';
     const widest = Math.max(...labels.map((l) => ctx.measureText(l).width));
     const tilt = widest > step - 8;
     ctx.textAlign = tilt ? 'right' : 'center';
@@ -121,7 +109,7 @@
       ctx.fillStyle = isQ ? selC : on ? ink : muted;
       ctx.globalAlpha = isQ || on ? 1 : 0.85;
       ctx.beginPath(); ctx.arc(p.x, p.y - 4, isQ || on ? 3 : 2, 0, Math.PI * 2); ctx.fill();
-      ctx.font = `${isQ || on ? 600 : 400} 12px "Roboto Mono", Consolas, monospace`;
+      ctx.font = `${isQ || on ? 600 : 400} 12px "Geist Mono", Consolas, monospace`;
       ctx.save();
       ctx.translate(p.x, p.y + 6);
       if (tilt) ctx.rotate(-Math.PI / 4);

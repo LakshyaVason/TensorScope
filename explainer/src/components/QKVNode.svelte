@@ -28,7 +28,7 @@
       note: `${kind === 'q' ? 'query head' : 'kv head'} ${head}, dim ${idx % D.head_dim}`,
     };
   }
-  const rowH = $derived(Math.max(1, (h - 40) / (D.heads + 2 * D.kv_heads)));
+  const rowH = $derived(Math.max(1, (h - 130) / (D.heads + 2 * D.kv_heads)));
   const cell = $derived(Math.min(big ? (level === 'inspect' ? 7 : 5) : 2, (w - 34) / D.head_dim, big ? Math.max(1.2, rowH * 0.92) : 99));
 </script>
 

@@ -18,7 +18,7 @@ export const sel = $state({
 });
 
 export const ui = $state({
-  theme: 'light' as 'dark' | 'light',
+  theme: 'dark' as 'dark' | 'light',
   motion: true,
   playing: false,
   speed: 1,

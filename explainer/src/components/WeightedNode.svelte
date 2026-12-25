@@ -22,7 +22,7 @@
   const maxW = $derived(wt.value ? Math.max(...keys.map((j) => wt.value!.data[j])) : 1);
   const vRange = $derived(vs.value ? absRange(vs.value.data) : 1);
   const rowH = $derived(Math.max(6, Math.min(18, (h - 60) / Math.max(1, keys.length))));
-  const stripW = $derived(w - 200);
+  const stripW = $derived(w - 238);
 </script>
 
 {#if !big}
@@ -73,7 +73,7 @@
   .wbar i { display: block; height: 100%; }
   .r.hover .tok, .r.hover .wv { color: var(--ink); }
   .wv { font: 500 var(--fs-11) var(--mono); color: var(--fg-2); font-variant-numeric: tabular-nums; text-align: right; }
-  .sum { display: grid; grid-template-columns: 212px 1fr; align-items: center; border-top: 1px solid var(--line-1); padding-top: 8px; }
+  .sum { display: grid; grid-template-columns: 238px 1fr; align-items: center; border-top: 1px solid var(--line-1); padding-top: 8px; }
   .op { font: 500 var(--fs-13)/20px var(--math); color: var(--fg-1); text-align: right; padding-right: 12px; }
   .ghost { height: 24px; border: 1px dashed var(--line-2); border-radius: var(--r-control); font: var(--fs-12) var(--sans); color: var(--fg-3); display: flex; align-items: center; padding: 0 8px; box-sizing: border-box; }
 </style>

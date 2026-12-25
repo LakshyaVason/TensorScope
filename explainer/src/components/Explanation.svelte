@@ -22,12 +22,12 @@
 <aside class="panel">
   {#if !op}
     <h2>Follow one token through a real model</h2>
-    <p class="body">The strip above is the exact input the model received, and the figure is one decoder layer of that run. Every block shows what happened to the one position you pick, using only numbers the model computed.</p>
+    <p class="body">The row of tokens is the exact input the model received, and the line on top is one decoder layer of that run. Every step shows what happened to the one token you pick, using only numbers the model computed.</p>
     <div class="card">
       <h3>How to read this figure</h3>
       <ol class="steps">
-        <li><span class="badge">1</span><span>Pick a token in the strip.</span></li>
-        <li><span class="badge">2</span><span>Click a block, or press <kbd>←</kbd> <kbd>→</kbd>, to open it.</span></li>
+        <li><span class="badge">1</span><span>Click a token to follow it.</span></li>
+        <li><span class="badge">2</span><span>Click a step on the line, or press <kbd>←</kbd> <kbd>→</kbd>, to open it.</span></li>
         <li><span class="badge">3</span><span>Press <kbd>I</kbd> to see the stored numbers.</span></li>
       </ol>
     </div>

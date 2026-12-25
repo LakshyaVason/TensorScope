@@ -4,15 +4,13 @@
   import { data, readout, sel, ui } from './lib/state.svelte';
   import { ORDER } from './lib/layout';
   import { gqaGroup, kvHeadFor } from './lib/math';
-  import TokenStrip from './components/TokenStrip.svelte';
-  import Diagram from './components/Diagram.svelte';
+  import LayerMap from './components/LayerMap.svelte';
+  import Stage from './components/Stage.svelte';
+  import Dock from './components/Dock.svelte';
   import Explanation from './components/Explanation.svelte';
   import Icon from './components/ui/Icon.svelte';
-  import Button from './components/ui/Button.svelte';
   import IconButton from './components/ui/IconButton.svelte';
   import Select from './components/ui/Select.svelte';
-  import Slider from './components/ui/Slider.svelte';
-  import Switch from './components/ui/Switch.svelte';
   import Tabs from './components/ui/Tabs.svelte';
   import Popover from './components/ui/Popover.svelte';
   import Landing from './components/Landing.svelte';
@@ -71,23 +69,35 @@
     const k = sel.op ? ORDER.indexOf(sel.op as never) : -1;
     const n = Math.max(0, Math.min(ORDER.length - 1, k + d));
     sel.op = ORDER[n];
-    if (sel.level === 'overview') sel.level = 'focus';
   }
+  // Play: one step at a time, then the next layer (the embedding only happens once), then stop.
+  $effect(() => {
+    if (!ui.playing || !s) return;
+    if (!sel.op) { step(1); return; }
+    const last = sel.op === ORDER[ORDER.length - 1], end = sel.layer >= s.dims.layers - 1;
+    const t = setTimeout(() => {
+      if (!last) step(1);
+      else if (end) ui.playing = false;
+      else { sel.layer += 1; sel.op = 'norm'; }
+    }, 2600 / ui.speed);
+    return () => clearTimeout(t);
+  });
   function setLayer(l: number) { if (s) sel.layer = Math.max(0, Math.min(s.dims.layers - 1, l)); }
   function setHead(h: number) { if (s) sel.head = (h + s.dims.heads) % s.dims.heads; }
 
   function keys(e: KeyboardEvent) {
     if ((e.target as Element | null)?.closest?.('input, select, textarea')) return;
+    if (e.key === ' ' && (e.target as Element | null)?.closest?.('button')) return; // Space presses the focused button
     const map: Record<string, () => void> = {
       ArrowRight: () => step(1), ArrowLeft: () => step(-1),
       ArrowUp: () => setLayer(sel.layer + 1), ArrowDown: () => setLayer(sel.layer - 1),
       ']': () => setHead(sel.head + 1), '[': () => setHead(sel.head - 1),
-      i: () => { if (sel.op) sel.level = sel.level === 'inspect' ? 'focus' : 'inspect'; },
+      i: () => { if (sel.op) sel.level = sel.level === 'inspect' ? 'overview' : 'inspect'; },
       '?': () => (helpOpen = !helpOpen),
       Escape: () => {
         if (helpOpen || verOpen) { helpOpen = false; verOpen = false; }
         else if (readout.pinned || sel.key != null) { sel.key = null; readout.pinned = null; }
-        else if (sel.level === 'inspect') sel.level = 'focus';
+        else if (sel.level === 'inspect') sel.level = 'overview';
         else { sel.op = null; sel.level = 'overview'; }
       },
       ' ': () => (ui.playing = !ui.playing),
@@ -142,39 +152,10 @@
   {/if}
 
   {#if s && data.content}
-    <TokenStrip />
+    <LayerMap />
     <div class="work">
       <section class="center">
-        <div class="controls">
-          <span class="grp op">
-            <IconButton icon="chevron-left" label="Previous operation" onclick={() => step(-1)} />
-            <span class="op-name" aria-live="polite">{opLabel}</span>
-            <IconButton icon="chevron-right" label="Next operation" onclick={() => step(1)} />
-          </span>
-          <span class="grp">
-            <span class="lbl">Layer</span>
-            <IconButton icon="chevron-left" label="Previous layer" disabled={sel.layer <= 0} onclick={() => setLayer(sel.layer - 1)} />
-            <b class="num">{sel.layer}</b>
-            <IconButton icon="chevron-right" label="Next layer" disabled={sel.layer >= s.dims.layers - 1} onclick={() => setLayer(sel.layer + 1)} />
-            <Slider class="layer" aria-label="Layer" min={0} max={s.dims.layers - 1} value={sel.layer} oninput={(e) => setLayer(+(e.target as HTMLInputElement).value)} />
-            <span class="of">/ {s.dims.layers - 1}</span>
-          </span>
-          <label class="grp"><span class="lbl">Head</span>
-            <Select value={sel.head} onchange={(e) => setHead(+(e.target as HTMLSelectElement).value)}>
-              {#each Array(s.dims.heads) as _, h}<option value={h}>h{h} · kv{kvHeadFor(h, s.dims.heads, s.dims.kv_heads)}</option>{/each}
-            </Select>
-          </label>
-          <span class="grp">
-            <Button variant="primary" class="play" aria-pressed={ui.playing} onclick={() => (ui.playing = !ui.playing)}>
-              <Icon name={ui.playing ? 'pause' : 'play'} />{ui.playing ? 'Pause' : 'Play'}
-            </Button>
-            <Select aria-label="Playback speed" bind:value={ui.speed}>
-              <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
-            </Select>
-          </span>
-          <span class="grp"><Switch bind:checked={ui.motion}>Motion</Switch></span>
-        </div>
-        <div class="canvas"><Diagram /></div>
+        <div class="canvas"><Stage /><Dock {opLabel} {step} {setHead} /></div>
         <footer class="readout" aria-live="polite">
           {#if readout.current}
             <span class="where">{readout.current.where}</span>
@@ -225,19 +206,8 @@
   .work { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 360px); min-height: 0; }
   .center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px;
-    background: var(--sds-color-background-default-secondary); box-shadow: inset 0 -1px 0 var(--line-1);
-    font: var(--sds-font-body-small); color: var(--fg-3); }
-  .grp { display: inline-flex; align-items: center; gap: 4px; }
-  .grp + .grp { padding-left: 16px; box-shadow: inset 1px 0 0 var(--line-1); }
-  .lbl { margin-right: 4px; }
-  .op-name { font: var(--sds-font-body-small-strong); color: var(--ink); min-width: 96px; text-align: center; }
-  .num { font: 500 var(--fs-13) var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 20px; text-align: center; }
-  .of { font: var(--fs-12) var(--mono); color: var(--fg-3); margin-left: 4px; }
-  .controls :global(.layer) { width: 96px; margin-left: 8px; }
-  .controls :global(.play) { min-width: 84px; }
-
-  .canvas { flex: 1; min-height: 0; padding: 8px; }
+  /* the dock floats in the bottom padding, so it never covers the tokens */
+  .canvas { position: relative; flex: 1; min-height: 0; padding: 8px 8px 88px; }
   .readout { display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px; height: 44px; flex: none;
     background: var(--card); box-shadow: inset 0 1px 0 var(--line-1); font: var(--fs-12) var(--mono); white-space: nowrap; }
   .where { color: var(--fg-2); flex: none; }
